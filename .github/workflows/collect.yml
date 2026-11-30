@@ -1,0 +1,83 @@
+name: Collect traffic info
+
+# Every 15 minutes, store PRIM traffic messages in Supabase.
+# Open data publishes no disruption history: this collection builds it, hence starting it
+# in phase 0 (several weeks of history are needed).
+#
+# Cost: free (unlimited Actions minutes on a public repo, Supabase free plan).
+# ~96 PRIM calls per day, well under the token's daily quota.
+# Known limits: GitHub may delay a scheduled run by several minutes, and it disables
+# scheduled workflows on a public repo after 60 days without activity.
+#
+# Secrets to create (Settings > Secrets and variables > Actions):
+#   PRIM_API_KEY  PRIM token
+#   DATABASE_URL  Supabase "Transaction pooler" URI (port 6543)
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write   # open an issue when collection fails
+
+# Two collections never run in parallel; the next one waits for the previous one.
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect PRIM -> Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[collect]"
+
+      - name: Collect
+        env:
+          PRIM_API_KEY: ${{ secrets.PRIM_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/collect_disruptions.py
+
+  alert:
+    name: Alert on failure
+    needs: collect
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+
+    steps:
+      # Only one issue is open at a time: further failures comment on it.
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const link = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}` +
+                         `/actions/runs/${context.runId}`;
+            const body = `Collection run [#${context.runNumber}](${link}) failed.`;
+
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: "open", labels: "collect",
+            });
+
+            if (open.data.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: open.data[0].number, body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title: "Traffic info collection is failing", body, labels: ["collect"],
+              });
+            }
