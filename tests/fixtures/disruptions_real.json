@@ -1,0 +1,631 @@
+{
+ "lastUpdatedDate": "2026-11-30T18:04:18.183Z",
+ "disruptions": [
+  {
+   "id": "6f4315a3-9215-4085-a589-1e19247beaf6",
+   "applicationPeriods": [
+    {
+     "begin": "20261227T044500",
+     "end": "20261227T044501"
+    }
+   ],
+   "lastUpdate": "20261005T154833",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 13 : Travaux de modernisation - Trafic interrompu",
+   "message": "<p>Le 27 décembre jusqu'à 12:00, le trafic sera interrompu sur toute la ligne en raison de travaux de modernisation.<br>Bus de remplacement entre Les Courtilles et Porte de Clichy</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "ddf4a876-9711-4d46-93e9-c6c728e1d1ca",
+   "applicationPeriods": [
+    {
+     "begin": "20270103T220000",
+     "end": "20270104T043000"
+    }
+   ],
+   "lastUpdate": "20261125T184415",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 12 : Travaux - Trafic interrompu",
+   "message": "<p>Le 3 janvier à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "88b2d0ac-5b14-4853-acfe-d5aade45046d",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T190049",
+     "end": "20261201T043000"
+    }
+   ],
+   "lastUpdate": "20261130T190212",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 13 : Incident d'exploitation - Trafic perturbé",
+   "message": "<p>Le trafic est perturbé entre La Fourche et Asnières - Gennevilliers - Les Courtilles en raison d'un incident d'exploitation à Asnières - Gennevilliers - Les Courtilles .</p>",
+   "shortMessage": "Trafic perturbé",
+   "impactedSections": [
+    {
+     "lineId": "line:IDFM:C01383",
+     "from": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:71474",
+      "name": "La Fourche (Paris)"
+     },
+     "to": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:72286",
+      "name": "Asnières - Gennevilliers - Les Courtilles (Asnières-sur-Seine)"
+     }
+    },
+    {
+     "lineId": "line:IDFM:C01383",
+     "from": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:72286",
+      "name": "Asnières - Gennevilliers - Les Courtilles (Asnières-sur-Seine)"
+     },
+     "to": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:71474",
+      "name": "La Fourche (Paris)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ee7cb9e9-6ad0-414f-bb83-f655572a0bf6",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T180121",
+     "end": "20261130T180221"
+    }
+   ],
+   "lastUpdate": "20261130T180612",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 3 : Ajustement de l'intervalle entre les trains - Vitesse réduite",
+   "message": "<p>Les trains circulent à vitesse réduite sur toute la ligne en raison d'un ajustement de l'intervalle entre les trains  .</p>",
+   "shortMessage": "Vitesse réduite"
+  },
+  {
+   "id": "f5d06cf4-6afe-4bf1-85d4-9d158ba98f81",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T095934",
+     "end": "20270423T053000"
+    }
+   ],
+   "lastUpdate": "20261130T100210",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 8 : Travaux de rénovation - Arrêt non desservi",
+   "message": "<p>Jusqu'au 23 avril 2027 inclus, l'arrêt n'est pas desservi à République en raison de travaux de rénovation</p>",
+   "shortMessage": "Arrêt non desservi"
+  },
+  {
+   "id": "264a8ee2-23e4-457e-87f5-711c63e9441b",
+   "applicationPeriods": [
+    {
+     "begin": "20270117T220000",
+     "end": "20270118T043000"
+    }
+   ],
+   "lastUpdate": "20261125T184445",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 12 : Travaux - Trafic interrompu",
+   "message": "<p>Le 17 janvier à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "fe66aebe-c26a-4a38-b2a8-a4729d1e8b9d",
+   "applicationPeriods": [
+    {
+     "begin": "20261203T220000",
+     "end": "20261204T043000"
+    }
+   ],
+   "lastUpdate": "20261002T154408",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 7B : Travaux de modernisation - Trafic interrompu",
+   "message": "<p>Le 3 décembre à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux de modernisation.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "649e73ca-e517-49d3-ae6c-624035904fb3",
+   "applicationPeriods": [
+    {
+     "begin": "20270106T220000",
+     "end": "20270107T043000"
+    }
+   ],
+   "lastUpdate": "20261125T184408",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 12 : Travaux - Trafic interrompu",
+   "message": "<p>Le 6 janvier à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "fb05c81a-e4ea-46db-9860-5af01762668b",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T184026",
+     "end": "20261130T184126"
+    }
+   ],
+   "lastUpdate": "20261130T184419",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 13 : Ajustement de l'intervalle entre les trains - Trains stationnent",
+   "message": "<p>Des trains stationnent entre Montparnasse Bienvenue et Châtillon - Montrouge vers Châtillon - Montrouge en raison d'un ajustement de l'intervalle entre les trains  .</p>",
+   "shortMessage": "Trains stationnent",
+   "impactedSections": [
+    {
+     "lineId": "line:IDFM:C01383",
+     "from": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:71139",
+      "name": "Gare Montparnasse (Paris)"
+     },
+     "to": {
+      "type": "stop_area",
+      "id": "stop_area:IDFM:461505",
+      "name": "Châtillon - Montrouge (Bagneux)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d1b3dc7f-0fc4-45c5-b5d0-2ed6fe3381c3",
+   "applicationPeriods": [
+    {
+     "begin": "20270120T220000",
+     "end": "20270121T043000"
+    }
+   ],
+   "lastUpdate": "20261125T184430",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 12 : Travaux - Trafic interrompu",
+   "message": "<p>Le 20 janvier à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "5c4d24a8-4452-49ba-91c6-72dc173b9e21",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T184658",
+     "end": "20261130T184758"
+    }
+   ],
+   "lastUpdate": "20261130T185012",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 7 : Incident technique - Trafic perturbé",
+   "message": "<p>Le trafic est perturbé sur toute la ligne en raison d'un incident technique à Censier - Daubenton .</p>",
+   "shortMessage": "Trafic perturbé"
+  },
+  {
+   "id": "730b947a-e424-4473-b421-05ecdc2f75c6",
+   "applicationPeriods": [
+    {
+     "begin": "20261213T044500",
+     "end": "20261214T043000"
+    }
+   ],
+   "lastUpdate": "20261002T160408",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 7B : Travaux de modernisation - Trafic interrompu",
+   "message": "<p>Le 13 décembre, le trafic sera interrompu sur toute la ligne en raison de travaux de modernisation.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "b227b50a-eeef-4534-ba1e-6e2045c2aae0",
+   "applicationPeriods": [
+    {
+     "begin": "20270113T220000",
+     "end": "20270114T043000"
+    }
+   ],
+   "lastUpdate": "20261125T184437",
+   "cause": "TRAVAUX",
+   "severity": "BLOQUANTE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 12 : Travaux - Trafic interrompu",
+   "message": "<p>Le 13 janvier à partir de 22:00, le trafic sera interrompu sur toute la ligne en raison de travaux.</p>",
+   "shortMessage": "Trafic interrompu"
+  },
+  {
+   "id": "126f6d8b-1a79-409c-8b15-cd3f026b8639",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T182026",
+     "end": "20261130T184404"
+    }
+   ],
+   "lastUpdate": "20261130T182411",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 9 : Incident (intervention conducteur) - Train stationne",
+   "message": "<p>Un train stationne à Maraîchers vers Pont de Sèvres en raison d'un incident nécessitant l’intervention du conducteur  .</p>",
+   "shortMessage": "Train stationne"
+  },
+  {
+   "id": "0b07f375-8152-45fb-8842-81837490cdbd",
+   "applicationPeriods": [
+    {
+     "begin": "20261130T183009",
+     "end": "20261130T183109"
+    }
+   ],
+   "lastUpdate": "20261130T183411",
+   "cause": "PERTURBATION",
+   "severity": "PERTURBEE",
+   "tags": [
+    "Actualité"
+   ],
+   "title": "Métro 7 : Incident technique - Trafic très perturbé",
+   "message": "<p>Le trafic est très perturbé sur toute la ligne en raison d'un incident technique à Censier - Daubenton .</p>",
+   "shortMessage": "Trafic très perturbé"
+  }
+ ],
+ "lines": [
+  {
+   "id": "line:IDFM:C01373",
+   "name": "3",
+   "shortName": "3",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "line",
+     "id": "line:IDFM:C01373",
+     "name": "3",
+     "disruptionIds": [
+      "ee7cb9e9-6ad0-414f-bb83-f655572a0bf6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01377",
+   "name": "7",
+   "shortName": "7",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "line",
+     "id": "line:IDFM:C01377",
+     "name": "7",
+     "disruptionIds": [
+      "0b07f375-8152-45fb-8842-81837490cdbd",
+      "5c4d24a8-4452-49ba-91c6-72dc173b9e21"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01387",
+   "name": "7B",
+   "shortName": "7B",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "line",
+     "id": "line:IDFM:C01387",
+     "name": "7B",
+     "disruptionIds": [
+      "fe66aebe-c26a-4a38-b2a8-a4729d1e8b9d",
+      "730b947a-e424-4473-b421-05ecdc2f75c6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01378",
+   "name": "8",
+   "shortName": "8",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:462962",
+     "name": "République",
+     "disruptionIds": [
+      "f5d06cf4-6afe-4bf1-85d4-9d158ba98f81"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22199",
+     "name": "République",
+     "disruptionIds": [
+      "f5d06cf4-6afe-4bf1-85d4-9d158ba98f81"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01379",
+   "name": "9",
+   "shortName": "9",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:21936",
+     "name": "Maraîchers",
+     "disruptionIds": [
+      "126f6d8b-1a79-409c-8b15-cd3f026b8639"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01382",
+   "name": "12",
+   "shortName": "12",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "line",
+     "id": "line:IDFM:C01382",
+     "name": "12",
+     "disruptionIds": [
+      "649e73ca-e517-49d3-ae6c-624035904fb3",
+      "ddf4a876-9711-4d46-93e9-c6c728e1d1ca",
+      "d1b3dc7f-0fc4-45c5-b5d0-2ed6fe3381c3",
+      "264a8ee2-23e4-457e-87f5-711c63e9441b",
+      "b227b50a-eeef-4534-ba1e-6e2045c2aae0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line:IDFM:C01383",
+   "name": "13",
+   "shortName": "13",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {
+     "type": "line",
+     "id": "line:IDFM:C01383",
+     "name": "13",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d",
+      "fb05c81a-e4ea-46db-9860-5af01762668b",
+      "6f4315a3-9215-4085-a589-1e19247beaf6"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22231",
+     "name": "Brochant",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:462975",
+     "name": "La Fourche",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463184",
+     "name": "Gaîté",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22234",
+     "name": "Gabriel Péri",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22219",
+     "name": "Porte de Clichy",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463207",
+     "name": "Les Agnettes",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463278",
+     "name": "Porte de Clichy",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463229",
+     "name": "Pernety",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:462954",
+     "name": "Montparnasse Bienvenue",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22235",
+     "name": "Malakoff - Plateau de Vanves",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22223",
+     "name": "Plaisance",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22236",
+     "name": "Malakoff - Rue Étienne Dolet",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22227",
+     "name": "La Fourche",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22233",
+     "name": "Asnières - Gennevilliers - Les Courtilles",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22221",
+     "name": "Porte de Vanves",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463109",
+     "name": "Asnières - Gennevilliers - Les Courtilles",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22238",
+     "name": "Mairie de Clichy",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:462978",
+     "name": "Brochant",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:462953",
+     "name": "Gabriel Péri",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463087",
+     "name": "Châtillon - Montrouge",
+     "disruptionIds": [
+      "fb05c81a-e4ea-46db-9860-5af01762668b"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:22232",
+     "name": "Les Agnettes",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    },
+    {
+     "type": "stop_point",
+     "id": "stop_point:IDFM:463086",
+     "name": "Mairie de Clichy",
+     "disruptionIds": [
+      "88b2d0ac-5b14-4853-acfe-d5aade45046d"
+     ]
+    }
+   ]
+  }
+ ]
+}

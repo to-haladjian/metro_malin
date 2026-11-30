@@ -1,0 +1,61 @@
+{
+ "_note": "SYNTHETIC fixture covering edge cases (bad dates, ISO dates, duplicated stop, unknown disruption id, disruption without line). The real format is covered by disruptions_real.json (make capture-sample).",
+ "lastUpdatedDate": "20261130T081500",
+ "disruptions": [
+  {
+   "id": "d-metro-13-interruption",
+   "applicationPeriods": [{"begin": "20261130T070000", "end": "20261130T103000"}],
+   "lastUpdate": "20261130T071230",
+   "cause": "PERTURBATION",
+   "severity": "BLOQUANTE",
+   "tags": ["Actualité"],
+   "title": "Métro 13 : trafic interrompu",
+   "shortMessage": "Trafic interrompu",
+   "message": "<p>Le trafic est interrompu entre <b>Saint-Denis Université</b> et <b>Carrefour Pleyel</b> en raison d&#39;un incident technique.<br>Reprise estimée : 10h30.</p>"
+  },
+  {
+   "id": "d-rer-a-travaux",
+   "applicationPeriods": [
+    {"begin": "2026-12-05T22:00:00+01:00", "end": "2026-12-06T05:00:00+01:00"},
+    {"begin": "2026-12-06T22:00:00+01:00", "end": "2026-12-07T05:00:00+01:00"}
+   ],
+   "lastUpdate": "2026-11-28T09:00:00+01:00",
+   "cause": "TRAVAUX",
+   "severity": "PERTURBEE",
+   "tags": [],
+   "title": "RER A : travaux de nuit",
+   "message": "Travaux de modernisation : trafic interrompu entre La Défense et Auber les nuits des 5 et 6 décembre."
+  },
+  {
+   "id": "d-sans-ligne",
+   "applicationPeriods": [{"begin": "date illisible", "end": null}],
+   "cause": "INFORMATION",
+   "severity": "INFORMATION",
+   "title": "Information réseau",
+   "message": null
+  }
+ ],
+ "lines": [
+  {
+   "id": "line:IDFM:C01383",
+   "name": "13",
+   "shortName": "13",
+   "mode": "Metro",
+   "networkId": "network:IDFM:Operator_100",
+   "impactedObjects": [
+    {"type": "stop_point", "id": "stop_point:IDFM:71142", "name": "Saint-Denis Université", "disruptionIds": ["d-metro-13-interruption"]},
+    {"type": "stop_point", "id": "stop_point:IDFM:71145", "name": "Basilique de Saint-Denis", "disruptionIds": ["d-metro-13-interruption"]},
+    {"type": "stop_point", "id": "stop_point:IDFM:71142", "name": "Saint-Denis Université", "disruptionIds": ["d-metro-13-interruption"]}
+   ]
+  },
+  {
+   "id": "line:IDFM:C01742",
+   "name": "RER A",
+   "shortName": "A",
+   "mode": "RapidTransit",
+   "impactedObjects": [
+    {"type": "line", "id": "line:IDFM:C01742", "name": "RER A", "disruptionIds": ["d-rer-a-travaux", "d-inconnue"]}
+   ]
+  }
+ ]
+}
