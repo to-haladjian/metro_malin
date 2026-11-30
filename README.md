@@ -9,7 +9,7 @@ Projet personnel technique, réalisé uniquement avec des outils et services gra
 | Phase | Contenu | État |
 |---|---|---|
 | 0 | Cadrage (rapport §1-2), vérification des sources, collecteur info trafic PRIM → Supabase | ✅ code et tests ; ⏳ jeton PRIM, Supabase et mise en ligne |
-| 1 | Données et analyse exploratoire | à faire |
+| 1 | Données et analyse exploratoire | ✅ `make data`, `notebooks/ridership_exploration.ipynb` |
 | 2 | Prévision d'affluence | à faire |
 | 3 | Graphe du métro et modèle de décision | à faire |
 | 4 | API | à faire |
@@ -25,6 +25,8 @@ Prérequis : [uv](https://docs.astral.sh/uv/), Python 3.11+.
 make setup           # environnement virtuel + dépendances
 make test            # tests (sans jeton ni base)
 make check-sources   # chaque source de données répond-elle ?
+make data            # télécharge les sources et construit data/processed/ (~2 min)
+make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
 
@@ -49,6 +51,16 @@ src/metro_malin/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
     store.py           tables disruptions / collector_runs, upsert idempotent
     run.py             une exécution complète, tracée même en cas d'échec
+  data/
+    sources.py         téléchargements (une fois, écriture atomique)
+    validations.py     lecture de toutes les variantes, rattachement portique -> station
+    gtfs.py            stations et horaires du métro depuis le GTFS
+    calendar.py        fériés, vacances scolaires, type de jour IDFM, JO
+    weather.py         météo quotidienne
+    profiles.py        profils horaires par station et type de jour
+    build.py           `make data` : tables de data/processed/ + rapport qualité
+notebooks/
+  ridership_exploration.ipynb   analyse exploratoire de l'affluence
 scripts/
   collect_disruptions.py   point d'entrée du cron
   capture_sample.py        capture d'une vraie réponse PRIM comme fixture

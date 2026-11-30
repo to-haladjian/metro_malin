@@ -14,6 +14,22 @@ Vérifié le 30/11/2026 avec `make check-sources` (lecture seule, sans compte sa
 | Jours fériés (`holidays`) et vacances scolaires (data.education.gouv.fr) | Calendrier | Bibliothèque / API | Annuelle | Licence Ouverte | Variables calendrier |
 | OpenAgenda via Opendatasoft | Événements publics géolocalisés | API sans compte | Quotidienne | Licence Ouverte | Variables événements (grands événements près des stations) |
 
+## Constats de la construction du jeu de données
+
+Détail et chiffres dans `notebooks/ridership_exploration.ipynb` et `data/processed/quality_report.json`.
+
+- **Formats hétérogènes** : séparateur, encodage, nom de colonne d'identifiant et format de date
+  changent d'un fichier à l'autre ; les fichiers de 2025 sont en Excel. Chaque variante observée est
+  couverte par un test.
+- **Identifiant de station instable** : de mi-2022 à mi-2025, des portiques sont publiés sous un
+  identifiant périmé ou celui d'une station voisine. Le rattachement se fait par code d'arrêt, vers
+  l'identifiant le plus récent connu du GTFS, puis est contrôlé en comparant libellé et nom de station.
+- **Réseaux distincts** : les stations de la ligne 14 partagées avec le Grand Paris Express sont publiées
+  sous les réseaux 760 (Orly), 761 (Villejuif - Gustave Roussy) et 762 (Saint-Denis - Pleyel).
+- **Couverture** : 320 stations sur 321, 99,8 % des entrées rattachées. Cluny - La Sorbonne n'a pas de
+  portique propre. Manquent les neuf premiers mois de Villejuif - Gustave Roussy et mars 2026 pour Orly.
+- **Fermetures** : des absences de plusieurs semaines (travaux, JO, grèves) ne sont pas imputées.
+
 ## Points de vigilance
 
 - **Les validations comptent des entrées, pas des voyages** : ni les sorties, ni les correspondances internes au réseau, ni la fraude. Elles servent d'indicateur d'affluence en station, pas de charge dans les trains.
