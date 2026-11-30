@@ -1,0 +1,68 @@
+# Métro Malin
+
+Assistant pour le métro parisien. Il prévoit l'affluence par station, recommande des itinéraires qui tiennent compte des perturbations et de la foule, et les explique grâce à un agent LLM.
+
+Projet personnel technique, réalisé uniquement avec des outils et services gratuits.
+
+## Avancement
+
+| Phase | Contenu | État |
+|---|---|---|
+| 0 | Cadrage (rapport §1-2), vérification des sources, collecteur info trafic PRIM → Supabase | ✅ code et tests ; ⏳ jeton PRIM, Supabase et mise en ligne |
+| 1 | Données et analyse exploratoire | à faire |
+| 2 | Prévision d'affluence | à faire |
+| 3 | Graphe du métro et modèle de décision | à faire |
+| 4 | API | à faire |
+| 5 | Agent LLM et évaluation | à faire |
+| 6 | Interface, déploiement, surveillance | à faire |
+| 7 | Livrables | à faire |
+
+## Démarrage
+
+Prérequis : [uv](https://docs.astral.sh/uv/), Python 3.11+.
+
+```bash
+make setup           # environnement virtuel + dépendances
+make test            # tests (sans jeton ni base)
+make check-sources   # chaque source de données répond-elle ?
+make help            # toutes les cibles
+```
+
+## Mise en route du collecteur (étapes manuelles)
+
+L'open data ne publie aucun historique des perturbations. Le collecteur le construit en enregistrant les messages info trafic toutes les 15 minutes. Plus il démarre tôt, plus l'historique disponible pour l'évaluation sera long.
+
+1. **Jeton PRIM** : créer un compte sur prim.iledefrance-mobilites.fr et générer un jeton. Aucun abonnement spécifique à l'API *Messages Info Trafic – requête globale* n'est nécessaire.
+2. **Base Supabase** : créer un projet gratuit `metro-malin`, puis dans *Connect*, copier l'URI **Session pooler** (port 5432) pour l'usage local.
+3. `cp .env.example .env` et renseigner `PRIM_API_KEY` et `DATABASE_URL`. Remplacer `[YOUR-PASSWORD]` par le mot de passe **sans les crochets**. Les caractères spéciaux du mot de passe sont encodés automatiquement. Ne jamais versionner `.env`.
+4. `make capture-sample` : enregistre une vraie réponse réduite dans `tests/fixtures/disruptions_real.json` et affiche sa structure. Le test `test_real_capture_is_parsed_and_linked` s'active automatiquement.
+5. `make collect` deux fois : la table `disruptions` ne doit pas contenir de doublons, et `collector_runs` doit compter 2 lignes.
+6. **GitHub** : créer le dépôt, puis ajouter les secrets `PRIM_API_KEY` et `DATABASE_URL`. Pour ce dernier, utiliser l'URI **Transaction pooler** (port 6543) : les runners GitHub sont en IPv4 et la connexion directe Supabase est en IPv6. Pousser, puis lancer *Actions → Collecte info trafic → Run workflow*.
+
+## Structure
+
+```
+src/metro_malin/
+  config.py            URLs des sources, lecture des secrets
+  logging_setup.py     logs JSON sur une ligne
+  collect/
+    prim.py            client PRIM (réessais, délai d'attente) + normalisation
+    store.py           tables disruptions / collector_runs, upsert idempotent
+    run.py             une exécution complète, tracée même en cas d'échec
+scripts/
+  collect_disruptions.py   point d'entrée du cron
+  capture_sample.py        capture d'une vraie réponse PRIM comme fixture
+  check_sources.py         vérification des sources (lecture seule)
+tests/                     PRIM simulé (httpx MockTransport), SQLite en mémoire
+.github/workflows/
+  ci.yml                   lint + tests + seuil de couverture
+  collect.yml              cron 15 min + issue en cas d'échec
+docs/
+  rapport/rapport.md       rapport de conduite de projet (source)
+  sources.md               inventaire des sources et licences
+  pitch_mentor.md          proposition pour la session de mentorat
+```
+
+## Données et licences
+
+Validations et référentiels © Île-de-France Mobilités (ODbL / Licence Ouverte), PRIM, Open-Meteo (CC BY 4.0). Le détail est dans [docs/sources.md](docs/sources.md).
