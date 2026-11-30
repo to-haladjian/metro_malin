@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       - name: Install
-        run: pip install -e ".[collect,dev]"
+        run: pip install -e ".[collect,data,dev]"
 
       - name: Lint
         run: ruff check .

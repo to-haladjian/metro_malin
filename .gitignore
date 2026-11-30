@@ -13,6 +13,7 @@ htmlcov/
 # Données brutes (téléchargées, jamais versionnées) et suivi des expériences
 data/raw/
 data/interim/
+data/processed/
 mlruns/
 mlflow.db
 *.db
