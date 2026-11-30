@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Environnement
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Données brutes (téléchargées, jamais versionnées) et suivi des expériences
+data/raw/
+data/interim/
+mlruns/
+mlflow.db
+*.db
+
+# Éditeurs
+.vscode/
+.idea/
+*:Zone.Identifier

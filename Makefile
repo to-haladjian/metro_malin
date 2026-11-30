@@ -1,0 +1,36 @@
+# Replays each stage of the project. `make help` lists the targets.
+
+PY := .venv/bin/python
+
+.DEFAULT_GOAL := help
+.PHONY: help setup lint test test-cov check-sources collect capture-sample
+
+help:  ## List the targets
+	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*## "} {printf "  make %-16s %s\n", $$1, $$2}'
+
+setup:  ## Create the virtual environment and install the project (collect + dev extras)
+	uv venv
+	uv pip install -e ".[collect,dev]"
+
+lint:  ## Check the code with ruff
+	$(PY) -m ruff check .
+
+test:  ## Run the tests (no PRIM token or database needed)
+	$(PY) -m pytest -q
+
+test-cov:  ## Tests + coverage, fails below 85%
+	$(PY) -m pytest -q --cov --cov-report=term-missing --cov-fail-under=85
+
+# ---------------------------------------------------------------------------
+# Phase 0: sources and collection
+# ---------------------------------------------------------------------------
+
+check-sources:  ## Check that every data source responds (read-only)
+	$(PY) scripts/check_sources.py
+
+collect:  ## One collection of PRIM traffic messages into the database (PRIM_API_KEY, DATABASE_URL)
+	$(PY) scripts/collect_disruptions.py
+
+capture-sample:  ## Save a real (trimmed) PRIM response as a test fixture
+	$(PY) scripts/capture_sample.py
