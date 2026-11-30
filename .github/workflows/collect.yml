@@ -2,19 +2,20 @@ name: Collect traffic info
 
 # Every 15 minutes, store PRIM traffic messages in Supabase.
 # Open data publishes no disruption history: this collection builds it, hence starting it
-# in phase 0 (several weeks of history are needed).
+# early in the project (several weeks of history are needed).
 #
 # Cost: free (unlimited Actions minutes on a public repo, Supabase free plan).
 # ~96 PRIM calls per day, well under the token's daily quota.
-# Known limits: GitHub may delay a scheduled run by several minutes, and it disables
-# scheduled workflows on a public repo after 60 days without activity.
+# Known limits: scheduled runs are best effort. GitHub may delay or skip them under load,
+# mostly at the busy minutes (:00, :15, :30, :45), hence the offset minutes below. It also
+# disables scheduled workflows on a public repo after 60 days without activity.
 #
 # Secrets to create (Settings > Secrets and variables > Actions):
 #   PRIM_API_KEY  PRIM token
 #   DATABASE_URL  Supabase "Transaction pooler" URI (port 6543)
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
