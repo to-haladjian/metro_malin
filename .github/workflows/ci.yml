@@ -2,7 +2,7 @@ name: CI
 
 # Lint, then tests with a coverage threshold. No secret needed: the tests replace PRIM with
 # a mocked httpx transport and Supabase with in-memory SQLite.
-# Docker image build and publication will be added with the API.
+# Then the API image: built and smoke-tested on every run, published to GHCR from main only.
 on:
   push:
     branches: [dev, main]
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v5
         with:
@@ -48,10 +48,12 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
+      # The source label links the package to this repository, which gives the workflow's
+      # token the right to publish it.
       - name: Build
-        run: docker build -t metro-malin-api:ci .
+        run: docker build --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" -t metro-malin-api:ci .
 
       - name: Smoke test
         run: |
@@ -74,7 +76,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          image="ghcr.io/${GITHUB_REPOSITORY,,}/api"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker tag metro-malin-api:ci "$image:latest"
           docker tag metro-malin-api:ci "$image:${GITHUB_SHA::7}"
           docker push "$image:latest"

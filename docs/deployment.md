@@ -49,4 +49,4 @@ make docker-run        # http://localhost:8000/docs, avec les clés de .env
 
   Sans elles, l'API répond 503 sur les fonctions concernées, et le reste fonctionne.
 - **Sécurité** : l'image tourne avec un utilisateur non administrateur, et un `HEALTHCHECK` interroge `/health`.
-- **Intégration continue** : chaque exécution construit l'image, la démarre, puis vérifie `/health` (plus de 300 stations, prévision chargée) et un itinéraire de référence (Saint-Denis - Université → Gare Montparnasse, ligne 13 directe). Sur `main`, l'image est publiée sur le registre de conteneurs de GitHub (`ghcr.io/<propriétaire>/metro_malin/api`, étiquettes `latest` et le commit court), gratuit pour un dépôt public.
+- **Intégration continue** : chaque exécution construit l'image, la démarre, puis vérifie `/health` (plus de 300 stations, prévision chargée) et un itinéraire de référence (Saint-Denis - Université → Gare Montparnasse, ligne 13 directe). Sur `main`, l'image est publiée sur le registre de conteneurs de GitHub (`ghcr.io/<propriétaire>/metro_malin`, étiquettes `latest` et le commit court), gratuit pour un dépôt public.
