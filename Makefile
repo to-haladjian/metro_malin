@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks annotation-corpus
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -49,3 +49,10 @@ notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \
 		../$(PY) -m jupyter nbconvert --execute --to notebook --inplace "$$nb" || exit 1; \
 	done
+
+# ---------------------------------------------------------------------------
+# Traffic-message understanding
+# ---------------------------------------------------------------------------
+
+annotation-corpus:  ## Draw the annotation train/test split from the collected messages (once: test is frozen)
+	$(PY) -m metro_malin.nlp.corpus
