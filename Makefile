@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle docker-build docker-run
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -74,6 +74,12 @@ app:  ## Open the interface on http://localhost:8501 (needs `make graph`, better
 
 bundle:  ## Copy the tables the API and interface need into data/serving/ (versioned, for deployment)
 	$(PY) -m metro_malin.serving
+
+docker-build:  ## Build the API image (uses data/serving/)
+	docker build -t metro-malin-api .
+
+docker-run:  ## Run the API image on http://localhost:8000 with the keys of .env
+	docker run --rm -p 8000:8000 --env-file .env metro-malin-api
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \
