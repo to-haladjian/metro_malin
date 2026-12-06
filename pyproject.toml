@@ -48,6 +48,10 @@ agent = [
     "pydantic-ai-slim[google,mistral]>=1.0",
     "rapidfuzz>=3.9",
 ]
+# Streamlit interface.
+ui = [
+    "streamlit>=1.40",
+]
 # Experiment tracking (local MLflow: SQLite + files).
 tracking = [
     "mlflow>=2.16",

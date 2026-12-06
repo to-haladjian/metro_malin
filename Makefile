@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -11,7 +11,7 @@ help:  ## List the targets
 
 setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,data,graph,forecast,tracking,api,agent,notebook,dev]"
+	uv pip install -e ".[collect,data,graph,forecast,tracking,api,agent,ui,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
@@ -68,6 +68,9 @@ eval-agent:  ## Evaluate the assistant on data/agent_eval/cases.jsonl (GEMINI_AP
 
 eval-agent-resume:  ## Finish an interrupted agent evaluation (daily quota), keeping the cases already answered
 	$(PY) -m metro_malin.agent.evaluate --resume
+
+app:  ## Open the interface on http://localhost:8501 (needs `make graph`, better with `make forecast`)
+	$(PY) -m streamlit run streamlit_app.py
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \
