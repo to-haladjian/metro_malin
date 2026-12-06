@@ -3,15 +3,15 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*## "} {printf "  make %-16s %s\n", $$1, $$2}'
 
-setup:  ## Create the virtual environment and install the project (collect + dev extras)
+setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,dev]"
+	uv pip install -e ".[collect,data,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
@@ -23,7 +23,7 @@ test-cov:  ## Tests + coverage, fails below 85%
 	$(PY) -m pytest -q --cov --cov-report=term-missing --cov-fail-under=85
 
 # ---------------------------------------------------------------------------
-# Phase 0: sources and collection
+# Sources and traffic-info collection
 # ---------------------------------------------------------------------------
 
 check-sources:  ## Check that every data source responds (read-only)
@@ -34,3 +34,18 @@ collect:  ## One collection of PRIM traffic messages into the database (PRIM_API
 
 capture-sample:  ## Save a real (trimmed) PRIM response as a test fixture
 	$(PY) scripts/capture_sample.py
+
+# ---------------------------------------------------------------------------
+# Ridership dataset and exploration
+# ---------------------------------------------------------------------------
+
+data:  ## Build data/processed/ (downloads missing raw files first, ~2 min the first time)
+	$(PY) -m metro_malin.data.build
+
+data-refresh:  ## Same, downloading every source again (new quarter, new GTFS)
+	$(PY) -m metro_malin.data.build --refresh
+
+notebooks:  ## Re-execute the notebooks in place (needs `make data`)
+	cd notebooks && for nb in *.ipynb; do \
+		../$(PY) -m jupyter nbconvert --execute --to notebook --inplace "$$nb" || exit 1; \
+	done
