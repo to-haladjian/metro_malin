@@ -22,3 +22,6 @@ mlflow.db
 .vscode/
 .idea/
 *:Zone.Identifier
+
+# Streamlit secrets (API keys)
+.streamlit/secrets.toml

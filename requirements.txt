@@ -1,0 +1,3 @@
+# Dependencies of the deployed interface (Streamlit Community Cloud): the project with only the
+# extras the interface uses (no LightGBM, MLflow or FastAPI). Tables come from data/serving/.
+-e .[collect,graph,agent,ui]

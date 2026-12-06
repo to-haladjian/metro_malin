@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       - name: Install
-        run: pip install -e ".[collect,data,dev]"
+        run: pip install -e ".[collect,data,graph,forecast,tracking,api,agent,ui,dev]"
 
       - name: Lint
         run: ruff check .
@@ -36,3 +36,46 @@ jobs:
       # Blocking coverage threshold.
       - name: Tests
         run: pytest -q --cov --cov-report=term-missing --cov-fail-under=85
+
+  # API image: built and smoke-tested on every run, published to GHCR from main only.
+  docker:
+    name: Docker image
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker build -t metro-malin-api:ci .
+
+      - name: Smoke test
+        run: |
+          docker run -d --name api -p 8000:8000 metro-malin-api:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/health > /dev/null && break; sleep 2; done
+          curl -fs localhost:8000/health | python3 -c "
+          import json, sys
+          health = json.load(sys.stdin)
+          assert health['stations'] > 300 and health['forecast_period'], health
+          print('health ok:', health)"
+          curl -fs -X POST localhost:8000/route -H 'Content-Type: application/json' \
+            -d '{"origin": 72358, "destination": 71139, "depart_at": "2026-12-08T08:30:00"}' | python3 -c "
+          import json, sys
+          route = json.load(sys.stdin)
+          assert route['routes'] and route['routes'][0]['lines'] == ['13'], route
+          print('route ok:', route['routes'][0]['total_minutes'], 'min on line 13')"
+          docker logs api | tail -5
+
+      - name: Publish to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/api"
+          docker tag metro-malin-api:ci "$image:latest"
+          docker tag metro-malin-api:ci "$image:${GITHUB_SHA::7}"
+          docker push "$image:latest"
+          docker push "$image:${GITHUB_SHA::7}"

@@ -17,6 +17,12 @@ def sample_payload() -> dict:
     return load_fixture("disruptions_sample.json")
 
 
+@pytest.fixture(autouse=True)
+def no_tracking(monkeypatch):
+    """Tests never write to the project's MLflow database; tracking tests switch it back on."""
+    monkeypatch.setenv("METRO_MALIN_TRACKING", "off")
+
+
 @pytest.fixture
 def engine():
     """In-memory SQLite shared across sessions (StaticPool), standing in for Supabase."""
