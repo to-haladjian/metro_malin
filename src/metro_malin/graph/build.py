@@ -7,6 +7,9 @@ Model: a node is a (station, line) pair, so that changing line costs time.
 | metro_edges.parquet       | directed edge between two nodes           | ride (median minutes) or transfer (walk) |
 | metro_headways.parquet    | day type x line x station x direction x h | departures in that service hour          |
 | metro_service_days.json   | -                                         | reference day of each day type           |
+| metro_lines.parquet       | metro line                                | GTFS colours (route_color, text colour)  |
+| metro_platforms.parquet   | GTFS platform (stop_id)                   | station and line: all serving needs from |
+|                           |                                           | the 10 MB stop-times table               |
 
 Inputs: `metro_stop_times.parquet` and `stations.parquet` from `make data`, plus `calendar.txt`,
 `calendar_dates.txt` and `transfers.txt` read from the GTFS archive.
@@ -28,6 +31,7 @@ import networkx as nx
 import pandas as pd
 
 from metro_malin.config import PROCESSED_DIR, RAW_DIR
+from metro_malin.data.gtfs import line_sort_key
 from metro_malin.logging_setup import setup_logging
 
 logger = logging.getLogger(__name__)
@@ -252,6 +256,16 @@ def check(graph: nx.DiGraph, stations: pd.DataFrame) -> dict:
             "strongly_connected": True, "walks_shadowed_by_rides": graph.graph.get("walks_shadowed_by_rides", 0)}
 
 
+def metro_lines(routes: pd.DataFrame) -> pd.DataFrame:
+    """One row per metro line with its GTFS colours, as "#RRGGBB"."""
+    metro = routes[routes["route_type"] == "1"].drop_duplicates("route_short_name")
+    return pd.DataFrame({
+        "line": metro["route_short_name"],
+        "color": "#" + metro["route_color"].str.upper(),
+        "text_color": "#" + metro["route_text_color"].str.upper(),
+    }).sort_values("line", key=lambda s: s.map(line_sort_key)).reset_index(drop=True)
+
+
 def _read_gtfs(gtfs_zip: Path, name: str) -> pd.DataFrame:
     with zipfile.ZipFile(gtfs_zip) as zf, zf.open(name) as fh:
         return pd.read_csv(fh, dtype=str, keep_default_na=False)
@@ -267,6 +281,9 @@ def build(processed_dir: Path = PROCESSED_DIR, gtfs_zip: Path = GTFS_ZIP) -> dic
         _read_gtfs(gtfs_zip, "transfers.txt"),
     )
     report.update(check(to_graph(edges), stations))
+    metro_lines(_read_gtfs(gtfs_zip, "routes.txt")).to_parquet(processed_dir / "metro_lines.parquet", index=False)
+    platforms = stop_times.drop_duplicates("stop_id")[["stop_id", "zdc_id", "line"]]
+    platforms.to_parquet(processed_dir / "metro_platforms.parquet", index=False)
     edges.to_parquet(processed_dir / "metro_edges.parquet", index=False)
     hw.to_parquet(processed_dir / "metro_headways.parquet", index=False)
     (processed_dir / "metro_service_days.json").write_text(json.dumps(days, indent=1), encoding="utf-8")

@@ -109,6 +109,7 @@ class RouteOut(BaseModel):
     cost: float
     lines: list[str]
     legs: list[Leg]
+    stations: list[int] = Field(default_factory=list, description="zdc_id of every station passed, in order")
 
 
 class Crowding(BaseModel):

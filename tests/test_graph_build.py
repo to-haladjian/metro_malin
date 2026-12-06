@@ -177,8 +177,11 @@ def test_build_writes_the_tables(tmp_path, monkeypatch):
     pd.DataFrame({"zdc_id": [1, 2, 3, 4], "name": list("abcd")}).to_parquet(tmp_path / "stations.parquet")
     gtfs = tmp_path / "gtfs.zip"
     with zipfile.ZipFile(gtfs, "w") as zf:
+        routes = pd.DataFrame({"route_id": ["RA", "RB", "BUS"], "route_short_name": ["A", "B", "64"],
+                               "route_type": ["1", "1", "3"], "route_color": ["ffbe00", "0055c8", "ffffff"],
+                               "route_text_color": ["000000", "ffffff", "000000"]})
         for name, frame in (("calendar.txt", CALENDAR), ("calendar_dates.txt", CALENDAR_DATES),
-                            ("transfers.txt", TRANSFERS)):
+                            ("transfers.txt", TRANSFERS), ("routes.txt", routes)):
             zf.writestr(name, frame.to_csv(index=False))
 
     report = build(tmp_path, gtfs)
@@ -187,6 +190,10 @@ def test_build_writes_the_tables(tmp_path, monkeypatch):
     assert len(pd.read_parquet(tmp_path / "metro_edges.parquet")) == 8
     assert not pd.read_parquet(tmp_path / "metro_headways.parquet").empty
     assert json.loads((tmp_path / "metro_service_days.json").read_text())["saturday"] == "2026-12-12"
+    lines = pd.read_parquet(tmp_path / "metro_lines.parquet")
+    assert lines.to_dict("records") == [{"line": "A", "color": "#FFBE00", "text_color": "#000000"},
+                                        {"line": "B", "color": "#0055C8", "text_color": "#FFFFFF"}]
+    assert set(pd.read_parquet(tmp_path / "metro_platforms.parquet").columns) == {"stop_id", "zdc_id", "line"}
 
     monkeypatch.setattr("sys.argv", ["build"])
     monkeypatch.setattr(build_module, "build", lambda: report)

@@ -124,6 +124,7 @@ def route_out(res: Resources, route: Route) -> schemas.RouteOut:
         wait_minutes=round(route.wait_minutes, 1), walk_minutes=round(route.walk_minutes, 1),
         transfers=route.transfers, crowd_exposure=round(route.crowd_exposure, 2), cost=round(route.cost, 1),
         lines=list(route.lines), legs=legs,
+        stations=[zdc for i, (zdc, _) in enumerate(route.path) if i == 0 or route.path[i - 1][0] != zdc],
     )
 
 

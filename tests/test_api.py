@@ -20,7 +20,9 @@ DAY = pd.Timestamp("2026-12-08")
 
 def toy_resources(feed_records=None, with_forecast=True) -> Resources:
     edges, headways, stations = toy_tables()
-    stations = stations.assign(lines=["A|B", "A", "A", "A|B", "B|C", "C"])
+    stations = stations.assign(lines=["A|B", "A", "A", "A|B", "B|C", "C"],
+                               lat=[48.86, 48.865, 48.87, 48.875, 48.85, 48.84],
+                               lon=[2.30, 2.32, 2.34, 2.36, 2.33, 2.35])
     resources = Resources(Network.from_tables(edges, headways, stations), stations, PLATFORMS)
     if with_forecast:
         resources.forecast = pd.DataFrame({"date": DAY, "zdc_id": range(1, 7), "day_type": "JOHV",
@@ -181,7 +183,7 @@ def test_live_feed_is_cached_for_a_minute():
 
 def test_load_resources_from_processed_tables(tmp_path, monkeypatch):
     edges, headways, stations = toy_tables()
-    stations.assign(lines="A").to_parquet(tmp_path / "stations.parquet")
+    stations.assign(lines="A", lat=48.85, lon=2.35).to_parquet(tmp_path / "stations.parquet")
     edges.to_parquet(tmp_path / "metro_edges.parquet")
     headways.to_parquet(tmp_path / "metro_headways.parquet")
     platforms = pd.DataFrame({"stop_id": ["IDFM:1"], "zdc_id": [1], "line": ["A"]})

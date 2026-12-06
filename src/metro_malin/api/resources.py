@@ -54,13 +54,14 @@ def applies_at(record: dict, at: datetime) -> bool:
 @dataclass
 class Resources:
     network: Network
-    stations: pd.DataFrame  # zdc_id, name, lines ("1|4|7")
+    stations: pd.DataFrame  # zdc_id, name, lines ("1|4|7"), lat, lon
     platforms: dict[str, tuple[int, str]]
     forecast: pd.DataFrame | None = None
     profiles: pd.DataFrame | None = None
     peaks: pd.Series | None = None
     forecast_meta: dict = field(default_factory=dict)
     feed: LiveFeed | None = None
+    lines: pd.DataFrame | None = None  # line, color, text_color
 
     def live_disruptions(self, now: datetime, at: datetime) -> tuple[list[PlacedDisruption], int]:
         """(placed disruptions applying at `at`, number that could not be placed)."""
@@ -97,8 +98,14 @@ def load_resources(processed_dir: Path = PROCESSED_DIR) -> Resources:
         pd.read_parquet(processed_dir / "metro_headways.parquet"),
         stations,
     )
-    stop_times = pd.read_parquet(processed_dir / "metro_stop_times.parquet", columns=["stop_id", "zdc_id", "line"])
-    resources = Resources(network, stations[["zdc_id", "name", "lines"]], platform_index(stop_times))
+    platforms_file = processed_dir / "metro_platforms.parquet"
+    if not platforms_file.exists():  # tables built before metro_platforms existed
+        platforms_file = processed_dir / "metro_stop_times.parquet"
+    platforms = pd.read_parquet(platforms_file, columns=["stop_id", "zdc_id", "line"])
+    resources = Resources(network, stations[["zdc_id", "name", "lines", "lat", "lon"]], platform_index(platforms))
+    lines_file = processed_dir / "metro_lines.parquet"
+    if lines_file.exists():
+        resources.lines = pd.read_parquet(lines_file)
     forecast_file = processed_dir / "forecast_daily.parquet"
     if forecast_file.exists():
         resources.forecast = pd.read_parquet(forecast_file)
