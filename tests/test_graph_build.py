@@ -161,7 +161,8 @@ def test_build_tables_and_graph_checks():
     assert report["rare_ride_edges_dropped"][0]["trips"] == 1
     graph = to_graph(edges)
     stations = pd.DataFrame({"zdc_id": [1, 2, 3, 4], "name": list("abcd")})
-    assert check(graph, stations) == {"nodes": 5, "stations": 4, "strongly_connected": True}
+    assert check(graph, stations) == {"nodes": 5, "stations": 4, "lines_connected": True,
+                                      "strongly_connected": True, "walks_shadowed_by_rides": 0}
 
     with pytest.raises(GraphBuildError, match="missing"):
         check(graph, pd.DataFrame({"zdc_id": [1, 99]}))
@@ -192,3 +193,28 @@ def test_build_writes_the_tables(tmp_path, monkeypatch):
     assert build_module.main() == 0
     monkeypatch.setattr(build_module, "build", lambda: (_ for _ in ()).throw(GraphBuildError("broken")))
     assert build_module.main() == 1
+
+
+def test_a_street_walk_never_replaces_the_ride_between_the_same_nodes():
+    edges = pd.DataFrame([
+        {"kind": "transfer", "from_zdc": 1, "from_line": "A", "to_zdc": 2, "to_line": "A", "minutes": 8.0},
+        {"kind": "ride", "from_zdc": 1, "from_line": "A", "to_zdc": 2, "to_line": "A", "minutes": 1.0},
+        {"kind": "ride", "from_zdc": 2, "from_line": "A", "to_zdc": 1, "to_line": "A", "minutes": 1.0},
+    ])
+
+    graph = to_graph(edges)
+
+    assert graph.edges[(1, "A"), (2, "A")] == {"kind": "ride", "minutes": 1.0}
+    assert graph.graph["walks_shadowed_by_rides"] == 1
+
+
+def test_check_refuses_a_line_split_into_pieces():
+    edges = pd.DataFrame([
+        {"kind": kind, "from_zdc": a, "from_line": line_a, "to_zdc": b, "to_line": line_b, "minutes": 1.0}
+        for a, b, line_a, line_b, kind in [
+            (1, 2, "A", "A", "ride"), (2, 1, "A", "A", "ride"), (3, 4, "A", "A", "ride"), (4, 3, "A", "A", "ride"),
+            (2, 3, "A", "A", "transfer"), (3, 2, "A", "A", "transfer"),
+        ]
+    ])
+    with pytest.raises(GraphBuildError, match="line A: its rides form 2 separate pieces"):
+        check(to_graph(edges), pd.DataFrame({"zdc_id": [1, 2, 3, 4]}))

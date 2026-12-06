@@ -209,28 +209,47 @@ def build_tables(
 
 
 def to_graph(edges: pd.DataFrame, stations: pd.DataFrame | None = None) -> nx.DiGraph:
-    """Directed graph whose nodes are (zdc_id, line) tuples."""
-    graph = nx.DiGraph()
+    """Directed graph whose nodes are (zdc_id, line) tuples.
+
+    A directed graph holds one edge per pair of nodes. The GTFS also lists street walks between
+    neighbouring stations of the same line (Cité - Saint-Michel on line 4): such a walk joins
+    the same two nodes as the train ride and must not replace it, so rides are added first and
+    a walk is kept only where no ride exists. `graph.graph["walks_shadowed_by_rides"]` counts
+    the walks set aside.
+    """
+    graph = nx.DiGraph(walks_shadowed_by_rides=0)
     names = stations.set_index("zdc_id")["name"].to_dict() if stations is not None else {}
-    for row in edges.itertuples(index=False):
-        for zdc, line in ((row.from_zdc, row.from_line), (row.to_zdc, row.to_line)):
+    ordered = edges.assign(_order=(edges["kind"] != "ride").astype(int)).sort_values("_order", kind="stable")
+    for row in ordered.itertuples(index=False):
+        u, v = (row.from_zdc, row.from_line), (row.to_zdc, row.to_line)
+        for zdc, line in (u, v):
             if (zdc, line) not in graph:
                 graph.add_node((zdc, line), zdc_id=zdc, line=line, name=names.get(zdc, str(zdc)))
-        graph.add_edge((row.from_zdc, row.from_line), (row.to_zdc, row.to_line), kind=row.kind, minutes=row.minutes)
+        if graph.has_edge(u, v):
+            graph.graph["walks_shadowed_by_rides"] += 1
+            continue
+        graph.add_edge(u, v, kind=row.kind, minutes=row.minutes)
     return graph
 
 
 def check(graph: nx.DiGraph, stations: pd.DataFrame) -> dict:
-    """Every station is in the graph and every node can reach every other one."""
+    """Every station is in the graph, each line's rides form one connected line, and every
+    node can reach every other one."""
     in_graph = {zdc for zdc, _ in graph.nodes}
     missing = sorted(set(stations["zdc_id"]) - in_graph)
     if missing:
         raise GraphBuildError(f"{len(missing)} stations missing from the graph: {missing[:5]}")
+    for line in sorted({line for _, line in graph.nodes}):
+        rides = nx.Graph([(u, v) for u, v, d in graph.edges(data=True) if d.get("kind") == "ride" and u[1] == line])
+        if rides.number_of_nodes() and not nx.is_connected(rides):
+            parts = nx.number_connected_components(rides)
+            raise GraphBuildError(f"line {line}: its rides form {parts} separate pieces")
     components = list(nx.strongly_connected_components(graph))
     if len(components) > 1:
         smallest = sorted(min(components, key=len))
         raise GraphBuildError(f"the network is split into {len(components)} parts, e.g. {smallest[:5]}")
-    return {"nodes": graph.number_of_nodes(), "stations": len(in_graph), "strongly_connected": True}
+    return {"nodes": graph.number_of_nodes(), "stations": len(in_graph), "lines_connected": True,
+            "strongly_connected": True, "walks_shadowed_by_rides": graph.graph.get("walks_shadowed_by_rides", 0)}
 
 
 def _read_gtfs(gtfs_zip: Path, name: str) -> pd.DataFrame:
