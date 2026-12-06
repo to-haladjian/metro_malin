@@ -31,9 +31,29 @@ make eval-forecast   # évaluation chronologique de la prévision d'affluence (r
 make forecast        # prévision des 365 prochains jours + pointes habituelles
 make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
 make mlflow-ui       # exécutions suivies (évaluation, prévision, rejeu) sur http://127.0.0.1:5000
+make api             # API sur http://127.0.0.1:8000 (documentation interactive : /docs)
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
+
+## API
+
+`make api`, puis la documentation interactive sur http://127.0.0.1:8000/docs.
+
+| Endpoint | Rôle |
+|---|---|
+| `GET /health` | État : stations, graphe, période de prévision, perturbations en direct disponibles |
+| `GET /stations?q=chatelet` | Recherche de station (sans tenir compte des accents) |
+| `GET /stations/{id}/forecast?date=2026-12-08` | Entrées prévues (P50, P90, en cas de grève) et indice d'affluence heure par heure |
+| `GET /disruptions` | Perturbations du métro publiées en ce moment, placées sur le graphe |
+| `POST /route` | k meilleurs itinéraires : aversion à la foule, scénario d'affluence, perturbations données ou en direct |
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/route -H 'Content-Type: application/json' \
+  -d '{"origin": 72358, "destination": 71139, "depart_at": "2026-12-08T08:30:00", "crowd_aversion": 1, "live_disruptions": true}'
+```
+
+Sans `DATABASE_URL`, l'API fonctionne, mais sans les perturbations en direct (`/disruptions` répond 503). Sans `make forecast`, les itinéraires ne tiennent compte que du temps, et la réponse le précise.
 
 ## Mise en route du collecteur (étapes manuelles)
 
@@ -52,6 +72,10 @@ L'open data ne publie aucun historique des perturbations. Le collecteur le const
 src/metro_malin/
   config.py            URLs des sources, lecture des secrets
   logging_setup.py     logs JSON sur une ligne
+  api/
+    app.py             endpoints, journal JSON et latence de chaque requête
+    resources.py       chargement au démarrage ; flux des perturbations publiées (cache 1 min)
+    schemas.py         modèles des requêtes et réponses
   tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
