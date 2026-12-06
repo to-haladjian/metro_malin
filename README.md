@@ -27,6 +27,8 @@ make test            # tests (sans jeton ni base)
 make check-sources   # chaque source de données répond-elle ?
 make data            # télécharge les sources et construit data/processed/ (~2 min)
 make graph           # graphe du métro : trajets, correspondances, fréquences (depuis le GTFS)
+make eval-forecast   # évaluation chronologique de la prévision d'affluence (reports/)
+make forecast        # prévision des 365 prochains jours + pointes habituelles
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
@@ -64,6 +66,12 @@ src/metro_malin/
     build.py           `make graph` : nœuds (station, ligne), trajets, correspondances, fréquences par heure
     disruptions.py     perturbation d'une ligne -> tronçons coupés, arrêts non desservis, ralentissements
     route.py           k meilleurs itinéraires : temps, attente, correspondances, λ x affluence
+  forecast/
+    features.py        niveau de référence (même période l'an dernier), calendrier, croissance, grèves
+    model.py           LightGBM quantile P50 / P90
+    evaluate.py        `make eval-forecast` : 2 plis chronologiques, 3 références naïves, IC bootstrap
+    predict.py         `make forecast` : prévision de l'année à venir
+    crowding.py        indice d'affluence horaire (1 = pointe habituelle de la station)
 notebooks/
   ridership_exploration.ipynb   analyse exploratoire de l'affluence
 scripts/
@@ -77,6 +85,8 @@ tests/                     PRIM simulé (httpx MockTransport), SQLite en mémoir
 docs/
   rapport/rapport.md       rapport de conduite de projet (source)
   sources.md               inventaire des sources et licences
+  forecast.md              méthode et résultats de la prévision d'affluence
+reports/forecast_evaluation.json  scores de la prévision (validation et test)
   pitch_mentor.md          proposition pour la session de mentorat
 ```
 
