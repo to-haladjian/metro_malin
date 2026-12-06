@@ -31,6 +31,7 @@ make eval-forecast   # évaluation chronologique de la prévision d'affluence (r
 make forecast        # prévision des 365 prochains jours + pointes habituelles
 make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
 make mlflow-ui       # exécutions suivies (évaluation, prévision, rejeu) sur http://127.0.0.1:5000
+make app             # interface sur http://localhost:8501 (itinéraire, affluence, perturbations, assistant)
 make api             # API sur http://127.0.0.1:8000 (documentation interactive : /docs)
 make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_KEY, ~15 min)
 make notebooks       # ré-exécute les notebooks
@@ -84,6 +85,11 @@ src/metro_malin/
     models.py          choix du LLM (Gemini ou Mistral), espacement des requêtes, nouvelles tentatives
     evaluate.py        `make eval-agent` : 42 cas, contrôles déterministes, IC bootstrap
   linking.py           noms de stations tels qu'écrits -> stations GTFS (rapidfuzz, abréviations)
+  ui/
+    state.py           tables chargées une fois, horloge, assistant, secrets Streamlit
+    components.py      sélecteurs de station, couleurs des lignes, échelle d'affluence, carte d'itinéraire
+    pages/             itinéraire, affluence, perturbations, assistant, à propos
+streamlit_app.py       point d'entrée de l'interface (aussi pour Streamlit Community Cloud)
   tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
