@@ -30,6 +30,7 @@ make graph           # graphe du métro : trajets, correspondances, fréquences 
 make eval-forecast   # évaluation chronologique de la prévision d'affluence (reports/)
 make forecast        # prévision des 365 prochains jours + pointes habituelles
 make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
+make mlflow-ui       # exécutions suivies (évaluation, prévision, rejeu) sur http://127.0.0.1:5000
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
@@ -51,6 +52,7 @@ L'open data ne publie aucun historique des perturbations. Le collecteur le const
 src/metro_malin/
   config.py            URLs des sources, lecture des secrets
   logging_setup.py     logs JSON sur une ligne
+  tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
     store.py           tables disruptions / collector_runs, upsert idempotent

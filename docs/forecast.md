@@ -88,6 +88,7 @@ L'hypothèse qui convient à une année échoue l'autre. **Le choix s'est fait s
 
 - `make eval-forecast` produit `reports/forecast_evaluation.json`, avec les deux plis et le nombre d'arbres retenu.
 - `make forecast` entraîne le modèle sur tout l'historique et prévoit les 365 jours suivants pour 320 stations : `forecast_daily.parquet`, avec p50, p90 et p50_strike. Il calcule aussi `usual_peak.parquet` et enregistre les modèles. Il n'y a qu'une station en démarrage à froid : Villejuif - Gustave Roussy, ouverte après la coupure du pli de validation.
+- **Suivi des expériences** avec MLflow, en local et gratuitement : base SQLite `mlflow.db` et fichiers dans `mlruns/`, ouverts avec `make mlflow-ui`. Chaque évaluation enregistre ses paramètres (modèle, variables, plis), ses 227 métriques, le rapport et les modèles du pli de test. Chaque prévision de production enregistre sa date de coupure, son nombre d'arbres, son facteur grève et ses modèles. Les exécutions portent le commit git et l'indication de modifications non commitées.
 - La fonction `forecast.crowding.crowding_index(...)` fournit à `graph.route.Network.plan(crowding=...)` l'indice de chaque station pour une heure donnée.
 
 ## Pistes

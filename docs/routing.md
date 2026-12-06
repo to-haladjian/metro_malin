@@ -32,9 +32,9 @@ Le deuxième contrôle a révélé une erreur. Le GTFS donne aussi des marches e
 
 ## Le rejeu des perturbations collectées
 
-**Données.** Le rejeu porte sur 684 perturbations du métro collectées entre le 30/11 et le 06/12/2026. Chaque perturbation est placée sur le graphe grâce à ses champs structurés : quais concernés et libellé court. Il n'y a pas besoin de lire le texte : ce placement sert aussi de référence pour évaluer l'extraction depuis le texte.
+**Données.** Le rejeu porte sur 686 perturbations du métro collectées entre le 30/11 et le 06/12/2026 (18 h 52 UTC). Le rejeu lit la base en direct : le rapport enregistre la date de fin de collecte (`collected_until`), et chaque exécution est tracée dans MLflow. Chaque perturbation est placée sur le graphe grâce à ses champs structurés : quais concernés et libellé court. Il n'y a pas besoin de lire le texte : ce placement sert aussi de référence pour évaluer l'extraction depuis le texte.
 
-- 545 perturbations sont distinctes par ligne, effet, stations et heure. Une seule n'a pas pu être placée, car son libellé n'indique aucun effet.
+- 546 perturbations sont distinctes par ligne, effet, stations et heure. Une seule n'a pas pu être placée, car son libellé n'indique aucun effet.
 - Le rejeu en prend au plus 15 par effet, soit **75 perturbations**.
 - Pour chacune, il tire jusqu'à 5 trajets parmi les stations proches, dont l'itinéraire habituel passe par la partie perturbée : **374 trajets** au total.
 
@@ -56,10 +56,10 @@ Les intervalles de confiance à 95 % sont obtenus par bootstrap sur les perturba
 
 | λ | Trajets déviés | Exposition évitée [IC 95 %] | Minutes en plus (moyenne) |
 |---|---|---|---|
-| 0,5 | 6 % | 2,4 % [1,0 ; 4,1] | −0,01 |
-| 1 | 8 % | 2,9 % [1,5 ; 4,6] | 0,00 |
-| 2 | 16 % | 4,5 % [2,9 ; 6,2] | +0,08 |
-| 4 | 21 % | 5,8 % [4,0 ; 7,7] | +0,24 |
+| 0,5 | 5 % | 2,3 % [0,8 ; 4,0] | −0,01 |
+| 1 | 7 % | 2,9 % [1,4 ; 4,7] | 0,00 |
+| 2 | 16 % | 4,5 % [3,0 ; 6,3] | +0,09 |
+| 4 | 22 % | 6,0 % [4,1 ; 8,0] | +0,26 |
 
 - **Le gain est plus net quand une station ferme** : jusqu'à 13 % d'exposition évitée avec λ = 4. Les reports se concentrent alors sur quelques lignes, et l'itinéraire calme les contourne.
 - **Pourquoi le gain reste modeste.** Le réseau est dense, mais deux itinéraires concurrents traversent souvent des stations de même fréquentation. L'indice étant calculé par station, il ne distingue pas un train bondé d'un train vide sur une même ligne.
