@@ -2,7 +2,7 @@ name: CI
 
 # Lint, then tests with a coverage threshold. No secret needed: the tests replace PRIM with
 # a mocked httpx transport and Supabase with in-memory SQLite.
-# Docker image build and publication will be added with the API (phase 4).
+# Docker image build and publication will be added with the API.
 on:
   push:
     branches: [dev, main]

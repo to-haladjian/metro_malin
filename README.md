@@ -6,16 +6,18 @@ Projet personnel technique, réalisé uniquement avec des outils et services gra
 
 ## Avancement
 
-| Phase | Contenu | État |
+| Brique | Contenu | État |
 |---|---|---|
-| 0 | Cadrage (rapport §1-2), vérification des sources, collecteur info trafic PRIM → Supabase | ✅ code et tests ; ⏳ jeton PRIM, Supabase et mise en ligne |
-| 1 | Données et analyse exploratoire | ✅ `make data`, `notebooks/ridership_exploration.ipynb` |
-| 2 | Prévision d'affluence | à faire |
-| 3 | Graphe du métro et modèle de décision | à faire |
-| 4 | API | à faire |
-| 5 | Agent LLM et évaluation | à faire |
-| 6 | Interface, déploiement, surveillance | à faire |
-| 7 | Livrables | à faire |
+| Cadrage | Contexte, besoins et audit (rapport §1-2), vérification des sources | ✅ |
+| Collecte info trafic | Collecteur PRIM → Supabase toutes les 15 minutes (GitHub Actions) | ✅ en production |
+| Données d'affluence | Validations, stations, calendrier, météo, profils horaires (`make data`) ; analyse exploratoire | ✅ `notebooks/ridership_exploration.ipynb` |
+| Compréhension des messages | Extraction des messages info trafic (tronçon, plage horaire, cause, effet) et rattachement aux stations ; comparaison règles / CamemBERT / LLM | en cours |
+| Prévision d'affluence | Modèle par station et par jour, déclinaison horaire, indice d'affluence | en cours |
+| Itinéraires | Graphe du métro et modèle de décision tenant compte des perturbations et de l'affluence | en cours |
+| API | Exposition de la prévision et des itinéraires | à faire |
+| Agent | Agent LLM et son évaluation | à faire |
+| Interface et exploitation | Interface, déploiement, surveillance | à faire |
+| Livrables | Rapport, présentation | à faire |
 
 ## Démarrage
 
