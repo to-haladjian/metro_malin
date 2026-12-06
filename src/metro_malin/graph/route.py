@@ -60,6 +60,10 @@ class Leg:
 class Route:
     legs: tuple[Leg, ...]
     cost: float
+    # Minutes riding or waiting, each weighted by the crowding index of the stations involved
+    # (riding: mean of both ends; waiting: the boarding station). 0 without a crowding forecast.
+    crowd_exposure: float = 0.0
+    path: tuple[tuple[int, str], ...] = ()  # (station, line) nodes, in order
 
     @property
     def rides(self) -> list[Leg]:
@@ -113,6 +117,7 @@ class Network:
     graph: nx.DiGraph
     headways: pd.DataFrame
     names: dict[int, str] = field(default_factory=dict)
+    _waits: dict = field(default_factory=dict, repr=False)
 
     @classmethod
     def from_tables(cls, edges: pd.DataFrame, headways: pd.DataFrame, stations: pd.DataFrame) -> "Network":
@@ -125,6 +130,18 @@ class Network:
             pd.read_parquet(processed_dir / "metro_headways.parquet"),
             pd.read_parquet(processed_dir / "stations.parquet"),
         )
+
+    def restricted(self, route: Route) -> "Network":
+        """The network reduced to one route's edges: planning on it re-costs that route under
+        other conditions (a disruption, another hour), or raises NoRouteError if it is cut."""
+        edges = list(zip(route.path, route.path[1:]))
+        return Network(self.graph.edge_subgraph(edges).copy(), self.headways, self.names, self._waits)
+
+    def waits(self, slot_day_type: str, hour: int) -> dict[tuple[int, str], float]:
+        key = (slot_day_type, hour)
+        if key not in self._waits:
+            self._waits[key] = waiting_minutes(self.headways, slot_day_type, hour)
+        return self._waits[key]
 
     def lines_at(self, zdc_id: int) -> list[str]:
         return sorted(line for zdc, line in self.graph.nodes if zdc == zdc_id)
@@ -140,8 +157,13 @@ class Network:
         disruptions: Iterable[LineDisruption] = (),
         transfer_penalty: float = DEFAULT_TRANSFER_PENALTY_MIN,
         k: int = 3,
+        changes: GraphChanges | None = None,
     ) -> list[Route]:
-        """Up to k routes with different line sequences, best first. Raises NoRouteError."""
+        """Up to k routes with different line sequences, best first. Raises NoRouteError.
+
+        `changes` (from `changes_for` on the full network) replaces `disruptions` when given:
+        on a `restricted` network the disrupted part may not be placeable any more.
+        """
         if origin == destination:
             raise ValueError("origin and destination are the same station")
         for zdc in (origin, destination):
@@ -149,8 +171,8 @@ class Network:
                 raise ValueError(f"unknown metro station: {zdc}")
 
         _, slot_day_type, hour = service_slot(depart_at)
-        waits = waiting_minutes(self.headways, slot_day_type, hour)
-        changes = changes_for(self.graph, disruptions)
+        waits = self.waits(slot_day_type, hour)
+        changes = changes if changes is not None else changes_for(self.graph, disruptions)
         crowd = crowding or {}
         graph = self._with_ends(origin, destination)
         cost = _edge_cost(waits, changes, crowd, crowd_aversion, transfer_penalty)
@@ -159,7 +181,7 @@ class Network:
         seen: set[tuple[str, ...]] = set()
         try:
             for path in islice(nx.shortest_simple_paths(graph, ORIGIN, DESTINATION, weight=cost), MAX_CANDIDATES):
-                route = self._to_route(graph, path, cost, waits, changes)
+                route = self._to_route(graph, path, cost, waits, changes, crowd)
                 if routes and route.cost > routes[0].cost * MAX_COST_RATIO:
                     break
                 if route.lines not in seen:
@@ -183,13 +205,18 @@ class Network:
             graph.add_edge((destination, line), DESTINATION, kind="alight", minutes=0.0)
         return graph
 
-    def _to_route(self, graph, path, cost, waits, changes) -> Route:
+    def _to_route(self, graph, path, cost, waits, changes, crowd) -> Route:
         legs: list[Leg] = []
-        total = 0.0
+        total, exposure = 0.0, 0.0
         pending_wait, boarding = 0.0, False
         for u, v in zip(path, path[1:]):
             data = graph.edges[u, v]
             total += cost(u, v, data)
+            if data["kind"] in ("board", "transfer"):
+                exposure += waits[v] * changes.wait_factor.get(v, 1.0) * crowd.get(v[0], 0.0)
+            elif data["kind"] == "ride":
+                level = (crowd.get(u[0], 0.0) + crowd.get(v[0], 0.0)) / 2
+                exposure += data["minutes"] * changes.ride_factor.get((u, v), 1.0) * level
             if data["kind"] in ("board", "transfer"):
                 pending_wait, boarding = waits[v] * changes.wait_factor.get(v, 1.0), True
                 if data["kind"] == "transfer":
@@ -205,7 +232,8 @@ class Network:
                 else:
                     legs.append(self._leg("ride", u[1], u[0], v[0], minutes, pending_wait, 1))
                 pending_wait, boarding = 0.0, False
-        return Route(tuple(legs), total)
+        nodes = tuple(node for node in path if node not in (ORIGIN, DESTINATION))
+        return Route(tuple(legs), total, exposure, nodes)
 
     def _name(self, zdc: int) -> str:
         return self.names.get(zdc, str(zdc))

@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -53,6 +53,9 @@ eval-forecast:  ## Chronological evaluation of the entries forecast vs baselines
 
 forecast:  ## Train on all history, forecast the next year and the usual peaks (needs `make eval-forecast`)
 	$(PY) -m metro_malin.forecast.predict
+
+replay:  ## Replay collected disruptions: usual vs fastest vs crowd-aware routes (needs `make forecast`, DATABASE_URL)
+	$(PY) -m metro_malin.graph.replay
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \

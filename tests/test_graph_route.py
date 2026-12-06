@@ -88,8 +88,15 @@ def test_transfer_route_counts_walk_wait_and_penalty(network):
 def test_crowd_aversion_trades_time_for_a_quieter_route(network):
     crowded = {2: 1.0, 3: 1.0}
 
-    assert network.plan(1, 4, WEEKDAY_8AM, crowding=crowded)[0].lines == ("A",)
-    assert network.plan(1, 4, WEEKDAY_8AM, crowding=crowded, crowd_aversion=1.0)[0].lines == ("B",)
+    fast = network.plan(1, 4, WEEKDAY_8AM, crowding=crowded)[0]
+    quiet = network.plan(1, 4, WEEKDAY_8AM, crowding=crowded, crowd_aversion=1.0)[0]
+
+    assert fast.lines == ("A",)
+    # Rides 1-2, 2-3, 3-4 at mean crowding 0.5, 1 and 0.5, 2 minutes each; waiting at 1 is not crowded.
+    assert fast.crowd_exposure == pytest.approx(2 * 0.5 + 2 * 1.0 + 2 * 0.5)
+    assert quiet.lines == ("B",)
+    assert quiet.crowd_exposure == 0.0
+    assert network.plan(1, 4, WEEKDAY_8AM)[0].crowd_exposure == 0.0
 
 
 @pytest.mark.parametrize(
