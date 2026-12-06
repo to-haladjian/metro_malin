@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -11,7 +11,7 @@ help:  ## List the targets
 
 setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,data,graph,forecast,tracking,notebook,dev]"
+	uv pip install -e ".[collect,data,graph,forecast,tracking,api,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
@@ -59,6 +59,9 @@ replay:  ## Replay collected disruptions: usual vs fastest vs crowd-aware routes
 
 mlflow-ui:  ## Browse the tracked runs (evaluation, production forecast, replay) on http://127.0.0.1:5000
 	$(PY) -m mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+
+api:  ## Serve the API on http://127.0.0.1:8000 (docs at /docs; needs `make graph`, optionally `make forecast`)
+	$(PY) -m uvicorn metro_malin.api.app:app --reload --port 8000
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \

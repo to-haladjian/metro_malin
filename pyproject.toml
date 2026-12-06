@@ -37,6 +37,12 @@ forecast = [
     "pyarrow>=16",
     "holidays>=0.50",
 ]
+# HTTP API.
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+]
 # Experiment tracking (local MLflow: SQLite + files).
 tracking = [
     "mlflow>=2.16",
