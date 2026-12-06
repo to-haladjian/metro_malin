@@ -23,6 +23,13 @@ data = [
     "python-calamine>=0.2",
     "holidays>=0.50",
 ]
+# Metro graph and routing.
+graph = [
+    "networkx>=3.3",
+    "holidays>=0.50",
+    "pandas>=2.2",
+    "pyarrow>=16",
+]
 notebook = [
     "jupyter>=1.0",
     "ipykernel>=6.29",

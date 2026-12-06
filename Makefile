@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -11,7 +11,7 @@ help:  ## List the targets
 
 setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,data,notebook,dev]"
+	uv pip install -e ".[collect,data,graph,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
@@ -44,6 +44,9 @@ data:  ## Build data/processed/ (downloads missing raw files first, ~2 min the f
 
 data-refresh:  ## Same, downloading every source again (new quarter, new GTFS)
 	$(PY) -m metro_malin.data.build --refresh
+
+graph:  ## Build the metro graph tables (edges, train intervals) from the GTFS (needs `make data`)
+	$(PY) -m metro_malin.graph.build
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \
