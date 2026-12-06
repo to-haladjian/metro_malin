@@ -1,0 +1,50 @@
+{
+ "built_at": "2026-12-06T20:47:29+00:00",
+ "total_bytes": 1412194,
+ "files": {
+  "stations.parquet": {
+   "bytes": 21382,
+   "sha256": "3e29882aae894fe65c23790c4261027a629cac78516e29ba72547891588c1b30"
+  },
+  "metro_edges.parquet": {
+   "bytes": 13980,
+   "sha256": "f1bf8b2df450b5f417cab6499313e41c964b81647cd30535179a491dcbf37cac"
+  },
+  "metro_headways.parquet": {
+   "bytes": 47112,
+   "sha256": "c080da35d2412c04f2aae82f425b385d6578a9427d22ebf0d294a50887f28648"
+  },
+  "metro_platforms.parquet": {
+   "bytes": 9582,
+   "sha256": "44abd3f50cf132c90fb18b2b3059e655aded71640507cd8becbbd41ede5a670f"
+  },
+  "metro_lines.parquet": {
+   "bytes": 2341,
+   "sha256": "192d62ef94936119e0c88a21c727dfea56ee240edeaa7e1f983a5d577e5af944"
+  },
+  "forecast_daily.parquet": {
+   "bytes": 977443,
+   "sha256": "c31f2fa452950d18117f1bad73e854649e305ff82c00cdeea899c806e610ae18"
+  },
+  "hourly_profiles.parquet": {
+   "bytes": 333754,
+   "sha256": "87a362c21dcf26532840023715c37fe2363dce554395d80086451c04abe33330"
+  },
+  "usual_peak.parquet": {
+   "bytes": 6431,
+   "sha256": "c7e4c3e513cb150d21e6b3937bc6b35f637dee8a560688cf404d7d9cc867bdb5"
+  },
+  "forecast_model/metadata.json": {
+   "bytes": 169,
+   "sha256": "6ede2881a205731fa2bfc7c5f2237f476f9c694429f9ddfca1f35de76b1de6c1"
+  }
+ },
+ "forecast": {
+  "cutoff": "2026-06-30",
+  "forecast_period": [
+   "2026-07-01",
+   "2027-06-30"
+  ],
+  "strike_factor": 0.205
+ }
+}
