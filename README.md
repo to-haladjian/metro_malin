@@ -29,6 +29,7 @@ make data            # télécharge les sources et construit data/processed/ (~2
 make graph           # graphe du métro : trajets, correspondances, fréquences (depuis le GTFS)
 make eval-forecast   # évaluation chronologique de la prévision d'affluence (reports/)
 make forecast        # prévision des 365 prochains jours + pointes habituelles
+make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
@@ -66,6 +67,8 @@ src/metro_malin/
     build.py           `make graph` : nœuds (station, ligne), trajets, correspondances, fréquences par heure
     disruptions.py     perturbation d'une ligne -> tronçons coupés, arrêts non desservis, ralentissements
     route.py           k meilleurs itinéraires : temps, attente, correspondances, λ x affluence
+    prim_disruptions.py  perturbation PRIM collectée -> partie du graphe (quais, libellé court)
+    replay.py          `make replay` : rejeu des perturbations, IC bootstrap par perturbation
   forecast/
     features.py        niveau de référence (même période l'an dernier), calendrier, croissance, grèves
     model.py           LightGBM quantile P50 / P90
@@ -86,7 +89,9 @@ docs/
   rapport/rapport.md       rapport de conduite de projet (source)
   sources.md               inventaire des sources et licences
   forecast.md              méthode et résultats de la prévision d'affluence
+  routing.md               graphe, modèle de décision et rejeu des perturbations
 reports/forecast_evaluation.json  scores de la prévision (validation et test)
+reports/route_replay.json         résultats du rejeu des perturbations
   pitch_mentor.md          proposition pour la session de mentorat
 ```
 
