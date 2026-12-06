@@ -26,6 +26,7 @@ make setup           # environnement virtuel + dépendances
 make test            # tests (sans jeton ni base)
 make check-sources   # chaque source de données répond-elle ?
 make data            # télécharge les sources et construit data/processed/ (~2 min)
+make graph           # graphe du métro : trajets, correspondances, fréquences (depuis le GTFS)
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
@@ -59,6 +60,10 @@ src/metro_malin/
     weather.py         météo quotidienne
     profiles.py        profils horaires par station et type de jour
     build.py           `make data` : tables de data/processed/ + rapport qualité
+  graph/
+    build.py           `make graph` : nœuds (station, ligne), trajets, correspondances, fréquences par heure
+    disruptions.py     perturbation d'une ligne -> tronçons coupés, arrêts non desservis, ralentissements
+    route.py           k meilleurs itinéraires : temps, attente, correspondances, λ x affluence
 notebooks/
   ridership_exploration.ipynb   analyse exploratoire de l'affluence
 scripts/
