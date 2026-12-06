@@ -1,4 +1,9 @@
 {
+ "data": {
+  "last_day": "2026-06-30",
+  "rows": 617069,
+  "stations": 320
+ },
  "validation": {
   "rows": 58052,
   "days": 184,

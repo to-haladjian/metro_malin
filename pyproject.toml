@@ -37,6 +37,10 @@ forecast = [
     "pyarrow>=16",
     "holidays>=0.50",
 ]
+# Experiment tracking (local MLflow: SQLite + files).
+tracking = [
+    "mlflow>=2.16",
+]
 notebook = [
     "jupyter>=1.0",
     "ipykernel>=6.29",

@@ -30,9 +30,12 @@ import numpy as np
 import pandas as pd
 
 from metro_malin.config import PROCESSED_DIR, PROJECT_ROOT
+from metro_malin.forecast import features as feature_settings
+from metro_malin.forecast import model as model_settings
 from metro_malin.forecast.features import DAY_CLASS, build_frame, disruption_days, enrich_calendar
 from metro_malin.forecast.model import QuantileForecaster, fit
 from metro_malin.logging_setup import setup_logging
+from metro_malin.tracking import flatten, log_file, log_metrics, log_params, log_text, tracked_run
 
 logger = logging.getLogger(__name__)
 
@@ -199,11 +202,38 @@ def run_fold(daily, calendar, stations, fold: Fold, rounds=None) -> tuple[dict, 
     return report, forecaster, forecast.assign(**predictions)
 
 
+def settings() -> dict:
+    """Everything that defines an evaluation run, logged as MLflow parameters."""
+    params = {f"lgbm.{key}": value for key, value in model_settings.PARAMS.items()}
+    params.update({
+        "quantiles": model_settings.QUANTILES,
+        "max_rounds": model_settings.MAX_ROUNDS,
+        "early_stopping_rounds": model_settings.EARLY_STOPPING_ROUNDS,
+        "features": ",".join(feature_settings.FEATURES),
+        "ref_lag_days": feature_settings.REF_LAG_DAYS,
+        "ref_half_window": feature_settings.REF_HALF_WINDOW,
+        "growth_window": feature_settings.GROWTH_WINDOW,
+        "train_anchor_gap_days": feature_settings.TRAIN_ANCHOR_GAP_DAYS,
+        "disruption_ratio": feature_settings.DISRUPTION_RATIO,
+        "train_start": TRAIN_START.date().isoformat(),
+        "bootstrap_samples": BOOTSTRAP_SAMPLES,
+    })
+    for fold in FOLDS:
+        params[f"{fold.name}.cutoff"] = fold.cutoff.date().isoformat()
+        params[f"{fold.name}.period"] = f"{fold.start.date()}..{fold.end.date()}"
+    return params
+
+
 def evaluate(processed_dir: Path = PROCESSED_DIR) -> dict:
+    """Both folds; within an MLflow run, the test fold's models are logged too."""
     daily, calendar, stations = load(processed_dir)
     validation, forecaster, _ = run_fold(daily, calendar, stations, FOLDS[0])
-    test, _, _ = run_fold(daily, calendar, stations, FOLDS[1], rounds=forecaster.rounds)
-    return {"validation": validation, "test": test}
+    test, test_forecaster, _ = run_fold(daily, calendar, stations, FOLDS[1], rounds=forecaster.rounds)
+    for alpha, booster in test_forecaster.models.items():
+        log_text(booster.model_to_string(), f"models/test_p{round(alpha * 100)}.txt")
+    data = {"last_day": daily["date"].max().date().isoformat(), "rows": len(daily),
+            "stations": int(daily["zdc_id"].nunique())}
+    return {"data": data, "validation": validation, "test": test}
 
 
 def main() -> int:
@@ -211,9 +241,14 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=REPORT_PATH)
     args = parser.parse_args()
     setup_logging()
-    report = evaluate()
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    with tracked_run("forecast-evaluation", "chronological folds"):
+        log_params(settings())
+        report = evaluate()
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        log_params({f"data.{key}": value for key, value in report["data"].items()})
+        log_metrics(flatten({"validation": report["validation"], "test": report["test"]}))
+        log_file(args.out)
     test = report["test"]["segments"]["all"]
     logger.info("Forecast evaluated", extra={"extra": {
         "test_wape": {c: round(test[c]["wape"], 4) for c in ("p50", *BASELINES)},

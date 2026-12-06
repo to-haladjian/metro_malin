@@ -41,6 +41,7 @@ from metro_malin.graph.disruptions import DisruptionMappingError, GraphChanges, 
 from metro_malin.graph.prim_disruptions import PlacedDisruption, place, platform_index
 from metro_malin.graph.route import Network, NoRouteError, Route
 from metro_malin.logging_setup import setup_logging
+from metro_malin.tracking import flatten, log_file, log_metrics, log_params, tracked_run
 
 logger = logging.getLogger(__name__)
 
@@ -86,8 +87,10 @@ def select_disruptions(records, platforms, network, horizon) -> tuple[list[Place
         by_effect.setdefault(item.effect, []).append(item)
     rng = random.Random(13)
     chosen = [item for items in by_effect.values() for item in rng.sample(items, min(MAX_PER_EFFECT, len(items)))]
+    seen = [r["first_seen_at"] for r in records if r.get("first_seen_at") is not None]
     selection = {
         "records": len(records),
+        "collected_until": max(seen).isoformat() if seen else None,
         "placed_unique": len(unique),
         "not_placed": reasons,
         "available_per_effect": {effect: len(items) for effect, items in by_effect.items()},
@@ -266,7 +269,13 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=REPORT_PATH)
     args = parser.parse_args()
     setup_logging()
-    result = run(out=args.out)
+    with tracked_run("route-replay", "collected disruptions"):
+        log_params({"crowd_aversions": CROWD_AVERSIONS, "trips_per_disruption": TRIPS_PER_DISRUPTION,
+                    "max_per_effect": MAX_PER_EFFECT, "zone_hops": ZONE_HOPS, "max_attempts": MAX_ATTEMPTS})
+        result = run(out=args.out)
+        log_metrics(flatten({key: result[key] for key in ("overall", "overall_ci95", "by_effect")}))
+        log_metrics(flatten(result["selection"], "selection."))
+        log_file(args.out)
     logger.info("Disruptions replayed", extra={"extra": {"overall": result["overall"]}})
     return 0
 

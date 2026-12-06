@@ -33,6 +33,7 @@ from metro_malin.forecast.features import (
 )
 from metro_malin.forecast.model import QuantileForecaster, fit
 from metro_malin.logging_setup import setup_logging
+from metro_malin.tracking import log_file, log_metrics, log_params, tracked_run
 
 logger = logging.getLogger(__name__)
 SCHOOL_HOLIDAYS = RAW_DIR / "calendar" / "school_holidays_paris.json"
@@ -110,11 +111,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.parse_args()
     setup_logging()
-    try:
-        meta = run()
-    except FileNotFoundError as exc:
-        logger.error(f"Missing input (run `make data` and `make eval-forecast` first): {exc}")
-        return 1
+    with tracked_run("forecast-production", "train on all history, forecast next year"):
+        try:
+            meta = run()
+        except FileNotFoundError as exc:
+            logger.error(f"Missing input (run `make data` and `make eval-forecast` first): {exc}")
+            return 1
+        log_params({"cutoff": meta["cutoff"], "forecast_period": "..".join(meta["forecast_period"]),
+                    **{f"rounds.{alpha}": n for alpha, n in meta["rounds"].items()}})
+        log_metrics({"stations": meta["stations"], "strike_factor": meta["strike_factor"]})
+        for path in sorted((PROCESSED_DIR / "forecast_model").iterdir()):
+            log_file(path, "forecast_model")
     logger.info("Forecast written", extra={"extra": meta})
     return 0
 

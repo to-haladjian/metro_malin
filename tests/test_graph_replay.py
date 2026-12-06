@@ -157,6 +157,7 @@ def test_select_summarize_and_report(network):
 
     assert len(placed) == 2
     assert selection["not_placed"] == {"no effect on service in the short label": 1, "outside the forecast period": 1}
+    assert selection["collected_until"] == SEEN.isoformat()
 
     forecast = pd.DataFrame({"date": pd.Timestamp("2026-12-08"), "zdc_id": range(1, 7), "day_type": "JOHV",
                              "p50": 1000.0, "p90": 1200.0, "p50_strike": 200.0})

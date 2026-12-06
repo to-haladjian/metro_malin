@@ -247,9 +247,9 @@ def test_run_writes_forecast_peaks_and_models(tmp_path, daily, calendar, profile
     assert extended_calendar(daily, SCHOOL)["date"].max() == pd.Timestamp("2026-12-31")
 
     monkeypatch.setattr("sys.argv", ["evaluate", "--out", str(tmp_path / "out.json")])
-    monkeypatch.setattr(evaluate_module, "evaluate", lambda: {"test": {
-        "segments": {"all": {c: {"wape": 0.1} for c in ("p50", *BASELINES)}},
-        "p90_coverage": 0.9, "model_vs_best_baseline": {"wape_gap": 0.0, "ci95": [0.0, 0.0]}}})
+    fold = {"segments": {"all": {c: {"wape": 0.1} for c in ("p50", *BASELINES)}},
+            "p90_coverage": 0.9, "model_vs_best_baseline": {"wape_gap": 0.0, "ci95": [0.0, 0.0]}}
+    monkeypatch.setattr(evaluate_module, "evaluate", lambda: {"data": {"rows": 1}, "validation": fold, "test": fold})
     assert evaluate_module.main() == 0
     assert json.loads((tmp_path / "out.json").read_text())["test"]["p90_coverage"] == 0.9
 
