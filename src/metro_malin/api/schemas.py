@@ -125,3 +125,7 @@ class RouteResponse(BaseModel):
     disruptions_applied: list[PlacedDisruptionOut]
     routes: list[RouteOut]
     no_route_reason: str | None = None
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=500)

@@ -43,6 +43,11 @@ api = [
     "uvicorn[standard]>=0.30",
     "httpx>=0.27",
 ]
+# LLM assistant (Gemini free tier, or Mistral, through Pydantic AI) and station-name matching.
+agent = [
+    "pydantic-ai-slim[google,mistral]>=1.0",
+    "rapidfuzz>=3.9",
+]
 # Experiment tracking (local MLflow: SQLite + files).
 tracking = [
     "mlflow>=2.16",
