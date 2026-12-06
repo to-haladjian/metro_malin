@@ -30,6 +30,13 @@ graph = [
     "pandas>=2.2",
     "pyarrow>=16",
 ]
+# Daily entries forecast and crowding index.
+forecast = [
+    "lightgbm>=4.3",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "holidays>=0.50",
+]
 notebook = [
     "jupyter>=1.0",
     "ipykernel>=6.29",
