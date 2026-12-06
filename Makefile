@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -11,7 +11,7 @@ help:  ## List the targets
 
 setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,data,graph,forecast,tracking,api,notebook,dev]"
+	uv pip install -e ".[collect,data,graph,forecast,tracking,api,agent,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
@@ -62,6 +62,12 @@ mlflow-ui:  ## Browse the tracked runs (evaluation, production forecast, replay)
 
 api:  ## Serve the API on http://127.0.0.1:8000 (docs at /docs; needs `make graph`, optionally `make forecast`)
 	$(PY) -m uvicorn metro_malin.api.app:app --reload --port 8000
+
+eval-agent:  ## Evaluate the assistant on data/agent_eval/cases.jsonl (GEMINI_API_KEY; ~15 min on the free tier)
+	$(PY) -m metro_malin.agent.evaluate
+
+eval-agent-resume:  ## Finish an interrupted agent evaluation (daily quota), keeping the cases already answered
+	$(PY) -m metro_malin.agent.evaluate --resume
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \
