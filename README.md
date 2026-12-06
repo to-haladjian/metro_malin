@@ -32,6 +32,7 @@ make forecast        # prévision des 365 prochains jours + pointes habituelles
 make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
 make mlflow-ui       # exécutions suivies (évaluation, prévision, rejeu) sur http://127.0.0.1:5000
 make api             # API sur http://127.0.0.1:8000 (documentation interactive : /docs)
+make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_KEY, ~15 min)
 make notebooks       # ré-exécute les notebooks
 make help            # toutes les cibles
 ```
@@ -47,13 +48,14 @@ make help            # toutes les cibles
 | `GET /stations/{id}/forecast?date=2026-12-08` | Entrées prévues (P50, P90, en cas de grève) et indice d'affluence heure par heure |
 | `GET /disruptions` | Perturbations du métro publiées en ce moment, placées sur le graphe |
 | `POST /route` | k meilleurs itinéraires : aversion à la foule, scénario d'affluence, perturbations données ou en direct |
+| `POST /agent/ask` | Question en langage naturel à l'assistant (en-tête `X-API-Key` obligatoire) |
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/route -H 'Content-Type: application/json' \
   -d '{"origin": 72358, "destination": 71139, "depart_at": "2026-12-08T08:30:00", "crowd_aversion": 1, "live_disruptions": true}'
 ```
 
-Sans `DATABASE_URL`, l'API fonctionne, mais sans les perturbations en direct (`/disruptions` répond 503). Sans `make forecast`, les itinéraires ne tiennent compte que du temps, et la réponse le précise.
+Sans `DATABASE_URL`, l'API fonctionne, mais sans les perturbations en direct (`/disruptions` répond 503). L'assistant nécessite `GEMINI_API_KEY` (offre gratuite de Google AI Studio) et `API_KEY` (clé à envoyer dans `X-API-Key`), voir `.env.example`. Sans `make forecast`, les itinéraires ne tiennent compte que du temps, et la réponse le précise.
 
 ## Mise en route du collecteur (étapes manuelles)
 
@@ -76,6 +78,12 @@ src/metro_malin/
     app.py             endpoints, journal JSON et latence de chaque requête
     resources.py       chargement au démarrage ; flux des perturbations publiées (cache 1 min)
     schemas.py         modèles des requêtes et réponses
+    services.py        logique partagée par l'API et l'assistant (mêmes chiffres partout)
+  agent/
+    agent.py           assistant Pydantic AI : outils, consignes, réponse typée
+    models.py          choix du LLM (Gemini ou Mistral), espacement des requêtes, nouvelles tentatives
+    evaluate.py        `make eval-agent` : 42 cas, contrôles déterministes, IC bootstrap
+  linking.py           noms de stations tels qu'écrits -> stations GTFS (rapidfuzz, abréviations)
   tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
@@ -116,8 +124,11 @@ docs/
   sources.md               inventaire des sources et licences
   forecast.md              méthode et résultats de la prévision d'affluence
   routing.md               graphe, modèle de décision et rejeu des perturbations
+  agent.md                 assistant : conception, garde-fous, évaluation
 reports/forecast_evaluation.json  scores de la prévision (validation et test)
 reports/route_replay.json         résultats du rejeu des perturbations
+reports/agent_evaluation.json     évaluation de l'assistant (42 cas)
+data/agent_eval/cases.jsonl       cas d'évaluation de l'assistant
   pitch_mentor.md          proposition pour la session de mentorat
 ```
 
