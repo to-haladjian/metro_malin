@@ -31,10 +31,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
-from metro_malin.collect.store import Disruption
+from metro_malin.collect.store import disruption_records
 from metro_malin.config import PROCESSED_DIR, PROJECT_ROOT
 from metro_malin.forecast.crowding import crowding_index
 from metro_malin.graph.disruptions import DisruptionMappingError, GraphChanges, affected_part, changes_for
@@ -56,12 +54,7 @@ REPORT_PATH = PROJECT_ROOT / "reports" / "route_replay.json"
 
 def load_records(engine) -> list[dict]:
     """Collected disruptions that concern the metro."""
-    with Session(engine) as session:
-        rows = session.scalars(select(Disruption)).all()
-    columns = ("id", "cause", "short_message", "title", "message", "impacted_lines", "application_periods",
-               "first_seen_at")
-    records = [{column: getattr(row, column) for column in columns} for row in rows]
-    return [r for r in records if any(line.get("mode") == "Metro" for line in r["impacted_lines"] or [])]
+    return disruption_records(engine, mode="Metro")
 
 
 def select_disruptions(records, platforms, network, horizon) -> tuple[list[PlacedDisruption], dict]:
