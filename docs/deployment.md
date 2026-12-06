@@ -33,3 +33,20 @@ make data && make graph && make eval-forecast && make forecast && make bundle
 - **Quota de l'assistant.** L'offre gratuite de Gemini permet 500 requêtes par jour. L'interface limite chaque session à 10 questions, mais une application publique peut épuiser ce quota. Il vaut mieux partager le lien avec des personnes identifiées (mentor, jury) qu'en public.
 - **Données personnelles.** Les questions posées à l'assistant sont transmises à Google, qui peut s'en servir sur l'offre gratuite. L'interface le signale.
 - **Mise en veille.** Streamlit Community Cloud met en veille une application inutilisée pendant plusieurs jours. Le premier visiteur la réveille en une minute environ.
+
+# Image Docker de l'API
+
+L'image sert l'API (FastAPI et uvicorn) à partir de `data/serving/`. Elle n'installe que les dépendances de l'API : ni LightGBM, ni MLflow, ni Streamlit.
+
+```bash
+make docker-build      # docker build -t metro-malin-api .
+make docker-run        # http://localhost:8000/docs, avec les clés de .env
+```
+
+- **Clés, toutes facultatives** :
+  - `DATABASE_URL` pour les perturbations en direct ;
+  - `GEMINI_API_KEY` et `API_KEY` pour `/agent/ask`.
+
+  Sans elles, l'API répond 503 sur les fonctions concernées, et le reste fonctionne.
+- **Sécurité** : l'image tourne avec un utilisateur non administrateur, et un `HEALTHCHECK` interroge `/health`.
+- **Intégration continue** : chaque exécution construit l'image, la démarre, puis vérifie `/health` (plus de 300 stations, prévision chargée) et un itinéraire de référence (Saint-Denis - Université → Gare Montparnasse, ligne 13 directe). Sur `main`, l'image est publiée sur le registre de conteneurs de GitHub (`ghcr.io/<propriétaire>/metro_malin/api`, étiquettes `latest` et le commit court), gratuit pour un dépôt public.
