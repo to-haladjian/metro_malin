@@ -32,6 +32,7 @@ make forecast        # prévision des 365 prochains jours + pointes habituelles
 make replay          # rejeu des perturbations collectées : habituel / plus rapide / calme
 make mlflow-ui       # exécutions suivies (évaluation, prévision, rejeu) sur http://127.0.0.1:5000
 make app             # interface sur http://localhost:8501 (itinéraire, affluence, perturbations, assistant)
+make bundle          # copie les tables de service dans data/serving/ (versionnées, pour le déploiement)
 make api             # API sur http://127.0.0.1:8000 (documentation interactive : /docs)
 make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_KEY, ~15 min)
 make notebooks       # ré-exécute les notebooks
@@ -90,6 +91,8 @@ src/metro_malin/
     components.py      sélecteurs de station, couleurs des lignes, échelle d'affluence, carte d'itinéraire
     pages/             itinéraire, affluence, perturbations, assistant, à propos
 streamlit_app.py       point d'entrée de l'interface (aussi pour Streamlit Community Cloud)
+requirements.txt       dépendances de l'interface déployée
+  serving.py           lot de tables de service (data/serving/) et choix du dossier de données
   tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
@@ -131,10 +134,12 @@ docs/
   forecast.md              méthode et résultats de la prévision d'affluence
   routing.md               graphe, modèle de décision et rejeu des perturbations
   agent.md                 assistant : conception, garde-fous, évaluation
+  deployment.md            déploiement de l'interface sur Streamlit Community Cloud
 reports/forecast_evaluation.json  scores de la prévision (validation et test)
 reports/route_replay.json         résultats du rejeu des perturbations
 reports/agent_evaluation.json     évaluation de l'assistant (42 cas)
 data/agent_eval/cases.jsonl       cas d'évaluation de l'assistant
+data/serving/                     tables de service versionnées (ODbL, © Île-de-France Mobilités)
   pitch_mentor.md          proposition pour la session de mentorat
 ```
 
