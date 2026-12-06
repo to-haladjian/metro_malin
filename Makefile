@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -71,6 +71,9 @@ eval-agent-resume:  ## Finish an interrupted agent evaluation (daily quota), kee
 
 app:  ## Open the interface on http://localhost:8501 (needs `make graph`, better with `make forecast`)
 	$(PY) -m streamlit run streamlit_app.py
+
+bundle:  ## Copy the tables the API and interface need into data/serving/ (versioned, for deployment)
+	$(PY) -m metro_malin.serving
 
 notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 	cd notebooks && for nb in *.ipynb; do \

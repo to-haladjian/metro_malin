@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from metro_malin.collect.prim import parse_datetime
-from metro_malin.config import PROCESSED_DIR, MissingSettingError, optional_env
+from metro_malin.config import MissingSettingError, optional_env
 from metro_malin.graph.prim_disruptions import PlacedDisruption, place, platform_index
 from metro_malin.graph.route import Network
 
@@ -89,9 +89,12 @@ def database_source() -> RecordSource | None:
     return lambda since: disruption_records(engine, seen_since=since, mode="Metro")
 
 
-def load_resources(processed_dir: Path = PROCESSED_DIR) -> Resources:
-    """Tables built by `make data`, `make graph` and `make forecast`. The forecast is optional:
-    without it, routes are computed on time only."""
+def load_resources(processed_dir: Path | None = None) -> Resources:
+    """Tables built by `make data`, `make graph` and `make forecast` (or the serving bundle, see
+    `serving.data_dir`). The forecast is optional: without it, routes are computed on time only."""
+    from metro_malin.serving import data_dir
+
+    processed_dir = processed_dir or data_dir()
     stations = pd.read_parquet(processed_dir / "stations.parquet")
     network = Network.from_tables(
         pd.read_parquet(processed_dir / "metro_edges.parquet"),
