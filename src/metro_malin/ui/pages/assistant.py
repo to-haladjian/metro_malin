@@ -56,12 +56,19 @@ def render() -> None:
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
-        with st.spinner("Je consulte le réseau…"):
+        with st.spinner("Je consulte le réseau… (jusqu'à deux minutes si les modèles gratuits sont saturés)"):
             deps = AgentDeps(res, StationLinker(res.stations), now=state.now)
             try:
                 answer = ask(agent, deps, question).model_dump(mode="json")
             except Exception as exc:  # noqa: BLE001 - the provider may be down or out of quota
-                st.error(f"L'assistant est indisponible pour le moment ({type(exc).__name__}). Réessayez plus tard.")
+                from metro_malin.agent.models import retryable
+
+                if retryable(exc):
+                    st.error("Les modèles gratuits de Google sont saturés en ce moment (forte demande). Réessayez "
+                             "dans quelques minutes : les autres pages restent disponibles.")
+                else:
+                    st.error(f"L'assistant est indisponible pour le moment ({type(exc).__name__}). "
+                             "Réessayez plus tard.")
                 history.pop()
                 return
         _show(res, answer)

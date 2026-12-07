@@ -24,11 +24,16 @@ def keys(monkeypatch):
     monkeypatch.setattr(models, "optional_env", lambda name: None)
 
 
-def test_default_model_is_gemini_spaced_for_its_free_tier(keys):
+def test_default_model_is_gemini_with_a_fallback_spaced_for_its_free_tier(keys):
+    from pydantic_ai.models.fallback import FallbackModel
+
     model = agent_model()
     assert isinstance(model, SpacedModel)
-    assert model.model_name == "gemini-3.1-flash-lite"
+    assert isinstance(model.wrapped, FallbackModel)
+    assert [m.model_name for m in model.wrapped.models] == ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
     assert model.spacer.interval == pytest.approx(4.2)
+    # A mixed list is spaced for its strictest provider.
+    assert agent_model("mistral,google").spacer.interval == pytest.approx(4.2)
 
 
 def test_mistral_and_explicit_model_names(keys):
@@ -149,3 +154,48 @@ def build(model):
     from metro_malin.agent.agent import build_agent
 
     return build_agent(model)
+
+
+def test_fallback_model_answers_when_the_first_is_unavailable():
+    from pydantic_ai.exceptions import ModelUnavailableError
+    from pydantic_ai.models.fallback import FallbackModel
+
+    from metro_malin.agent.agent import AgentDeps, ask, build_agent
+    from metro_malin.linking import StationLinker
+    from tests.test_agent import final, scripted
+
+    def busy(messages, info):
+        raise ModelUnavailableError("first", "high demand")
+
+    backup = scripted(final(kind="refusal", answer="Je ne parle que du métro."))
+    backup = FunctionModel(backup.function, model_name="backup-model")
+    model = SpacedModel(FallbackModel(FunctionModel(busy, model_name="first"), backup),
+                        RequestSpacer(interval=0.0), retry_wait_s=0.0)
+    resources = toy_resources()
+
+    deps = AgentDeps(resources, StationLinker(resources.stations), now=lambda: NOW)
+    answer = ask(build_agent(model), deps, "Météo ?")
+
+    assert answer.advice.kind == "refusal"
+    assert answer.model == "backup-model"
+
+
+def test_all_models_busy_is_retried_then_raised():
+    from pydantic_ai.exceptions import ModelUnavailableError
+    from pydantic_ai.models.fallback import FallbackModel
+
+    from metro_malin.agent.models import retryable
+
+    calls = []
+
+    def busy(messages, info):
+        calls.append(1)
+        raise ModelUnavailableError("m", "high demand")
+
+    model = SpacedModel(FallbackModel(FunctionModel(busy), FunctionModel(busy)), RequestSpacer(interval=0.0),
+                        retry_wait_s=0.0)
+    with pytest.raises(BaseExceptionGroup) as raised:
+        Agent(model).run_sync("hello")
+    assert retryable(raised.value)
+    assert len(calls) == 6  # 2 models x (1 try + 2 retries)
+    assert not retryable(ValueError("bug"))

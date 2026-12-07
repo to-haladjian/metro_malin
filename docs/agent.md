@@ -14,7 +14,7 @@ L'assistant répond en langage naturel aux voyageurs du métro parisien. Il trai
 | Élément | Choix |
 |---|---|
 | Cadre | Pydantic AI : outils typés, sortie structurée (`Advice`), modèle simulé pour les tests |
-| Modèle | `gemini-3.1-flash-lite`, offre gratuite de Google AI Studio (configurable : `AGENT_MODEL`) |
+| Modèle | `gemini-3.1-flash-lite`, offre gratuite de Google AI Studio, avec repli automatique sur `gemini-3.5-flash-lite` (configurable : `AGENT_MODEL`) |
 | Outils | `find_station` (rapprochement de noms, rapidfuzz et abréviations), `plan_route`, `crowding_forecast`, `current_disruptions` |
 | Sortie | Type de réponse (itinéraire, affluence, perturbations, demande de précision, refus, pas d'itinéraire), texte, itinéraire et alternatives avec leurs chiffres, mises en garde |
 | API | `POST /agent/ask`, protégé par l'en-tête `X-API-Key`, puisque chaque question consomme le quota gratuit du fournisseur |
@@ -28,6 +28,7 @@ Le plan prévoyait Mistral. Sa documentation actuelle indique que le mode gratui
 L'assistant tourne donc sur l'offre gratuite de Gemini : 15 requêtes par minute, 250 000 jetons par minute et 500 requêtes par jour, d'après le tableau de bord du projet. Le fournisseur est un paramètre de configuration et non du code, puisque les offres gratuites changent.
 
 - **Respect des limites.** Le modèle est enveloppé (`agent/models.py`) pour espacer ses requêtes d'au moins 4,2 secondes. Il attend puis réessaie quand le fournisseur répond « limite atteinte », « surchargé » ou « indisponible » : au premier passage d'évaluation, trois questions sur 42 ont échoué sur des erreurs 503.
+- **Modèle de repli.** Les modèles gratuits sont souvent saturés aux heures de pointe : le 7 décembre, `gemini-3.1-flash-lite` et `gemini-3-flash-preview` répondaient « This model is currently experiencing high demand ». Si le premier modèle est indisponible, le suivant de la liste prend le relais, avec son propre quota. La réponse indique le modèle qui a répondu. Les scores d'évaluation ci-dessous ont été mesurés sur `gemini-3.1-flash-lite` seul.
 - **Données personnelles.** Sur l'offre gratuite, Google indique que les requêtes servent à améliorer ses produits. Or les questions peuvent révéler des trajets habituels. Il faut donc ne journaliser ni les questions ni les identifiants des voyageurs, et le signaler dans l'interface et dans le rapport (RGPD). Une offre payante, où les données ne sont pas réutilisées, serait nécessaire en production.
 
 ## Garde-fous
