@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from pydantic_ai import Agent, RunContext
-from pydantic_ai.messages import ToolCallPart
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
@@ -235,8 +235,10 @@ def ask(agent: Agent[AgentDeps, Advice], deps: AgentDeps, question: str) -> Agen
              for message in result.all_messages() for part in getattr(message, "parts", [])
              if isinstance(part, ToolCallPart) and part.tool_name != "final_result"]
     usage = result.usage
+    answered_by = [m.model_name for m in result.all_messages() if isinstance(m, ModelResponse) and m.model_name]
     answer = AgentAnswer(
-        advice=result.output, tool_calls=calls, model=str(getattr(agent.model, "model_name", agent.model)),
+        advice=result.output, tool_calls=calls,
+        model=answered_by[-1] if answered_by else str(getattr(agent.model, "model_name", agent.model)),
         requests=usage.requests, input_tokens=usage.input_tokens or 0, output_tokens=usage.output_tokens or 0,
         duration_ms=round((time.perf_counter() - start) * 1000, 1),
     )
