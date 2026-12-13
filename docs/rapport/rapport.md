@@ -4,6 +4,8 @@
 
 > Source unique du rapport, convertie vers le modèle Word en fin de projet :
 > `pandoc rapport.md -o rapport.docx --reference-doc="../../../Template+de+rapport+de+conduite+de+projet (1).docx"`.
+> **Cadre du projet.** Le commanditaire, ses parties prenantes et leurs besoins sont **fictifs**, et **aucun entretien n'a été mené**. Les besoins sont des hypothèses, tirées de l'analyse documentaire des sources et du fonctionnement des calculateurs d'itinéraire, et de l'analyse des données. Les données, les modèles et leurs résultats sont, eux, réels.
+>
 > Toutes les sections sont rédigées. La comparaison des approches de compréhension des messages (§3.2) sera complétée après l'annotation du jeu de test.
 
 ---
@@ -43,8 +45,9 @@
 
 **Méthode de recueil.**
 1. **Documentation** des sources ouvertes (fiches IDFM, documentation PRIM) et vérification automatisée de leur disponibilité (`make check-sources`, voir `docs/sources.md`).
-2. **Analyse fonctionnelle** des calculateurs d'itinéraire existants : critères proposés, affichage de l'affluence, traitement des perturbations. *Relevé à finaliser (grille en annexe).*
-3. **Entretiens courts** avec 3 à 5 usagers du métro, avec une grille de 5 questions (trajet habituel, réaction à une perturbation, tolérance à un détour pour éviter la foule, confiance dans un assistant conversationnel). *À mener ; synthèse à intégrer.*
+2. **Analyse fonctionnelle** du fonctionnement d'un calculateur d'itinéraire classique : critère optimisé, place de l'affluence, traitement des perturbations. Elle fonde les hypothèses de l'audit (§2).
+3. **Analyse des données** : effet des grèves, saturation de certaines stations, perturbations collectées. Elle a permis de quantifier les besoins B1 à B3 (§3.2).
+4. **Pas d'entretiens.** Le projet étant fictif, aucun usager n'a été interrogé : les besoins ci-dessous sont des hypothèses. En situation réelle, 3 à 5 entretiens courts les valideraient avant tout pilote. Une grille de cinq questions est proposée en annexe.
 
 **Besoins identifiés et hiérarchisation (MoSCoW).**
 
@@ -288,7 +291,7 @@ Hypothèse de coût du LLM, mesurée sur l'évaluation : environ 4 600 jetons en
 |---|---|---|---|
 | Métier | Part des trajets touchés dont l'itinéraire habituel est coupé, et qu'on évite | 40 % des trajets touchés étaient coupés, tous évités | Maintenir 100 % d'évitement |
 | Métier | Exposition à la foule évitée (λ = 1) | 2,9 % sans minute de plus | Suivie, à confronter à la satisfaction des voyageurs |
-| Métier | Satisfaction et confiance (entretiens, notes) | À mesurer (§1.2) | Questionnaire au pilote |
+| Métier | Satisfaction et confiance des voyageurs | Non mesurée (projet fictif, pas d'usagers interrogés) | Questionnaire au pilote |
 | Technique | WAPE de la prévision par rapport à la meilleure référence | −3,6 pts en validation ; +1,0 pt en test | Battre la référence sur les jours particuliers |
 | Technique | Couverture du P90 | 82 % (validation), 94 % (test) | 90 % ± 5 |
 | Technique | Réponses conformes de l'assistant | 95,2 % [88,1–100] | ≥ 90 %, aucun refus à tort |
@@ -368,7 +371,7 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 - Modéliser le report de foule vers les lignes de rechange.
 
 **Prochaines étapes recommandées.**
-1. Mener les entretiens usagers (§1.2) pour confirmer l'intérêt de l'arbitrage temps / affluence et fixer une cible de satisfaction.
+1. En situation réelle, valider les besoins par 3 à 5 entretiens usagers (grille en annexe), en particulier l'intérêt de l'arbitrage temps / affluence, et fixer une cible de satisfaction.
 2. Ouvrir un pilote restreint sur l'interface déployée, avec suivi des quotas et des retours.
 3. Finaliser l'annotation et la comparaison des approches de compréhension des messages.
 4. Préparer le passage à une offre LLM payante sans réutilisation des données avant toute ouverture au public.
@@ -387,4 +390,9 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
   - `docs/deployment.md` : déploiement.
 - **Rapports d'évaluation** : `reports/forecast_evaluation.json`, `reports/route_replay.json`, `reports/agent_evaluation.json`
 - **Analyse exploratoire** : `notebooks/ridership_exploration.ipynb`
-- **Grille d'entretien usagers et relevé des calculateurs existants** : à ajouter
+- **Grille d'entretien proposée** (non utilisée, le projet étant fictif) :
+  1. Quel est votre trajet habituel en métro, et à quelle heure ?
+  2. Que faites-vous quand votre ligne est perturbée ?
+  3. Accepteriez-vous un détour de quelques minutes pour éviter un quai bondé ? Jusqu'à combien ?
+  4. Quelles informations vous manquent aujourd'hui pendant une perturbation ?
+  5. Feriez-vous confiance à un assistant conversationnel pour choisir votre itinéraire ? À quelles conditions ?
