@@ -33,7 +33,7 @@ from metro_malin.logging_setup import setup_logging
 from metro_malin.nlp.assemble import impacts
 from metro_malin.nlp.corpus import ANNOTATION_DIR
 from metro_malin.nlp.label_studio import from_result
-from metro_malin.nlp.schema import Annotation
+from metro_malin.nlp.schema import ANCHORS, Annotation
 from metro_malin.tracking import flatten, log_file, log_metrics, log_params, tracked_run
 
 logger = logging.getLogger(__name__)
@@ -57,6 +57,13 @@ def load_gold(path: Path) -> list[dict]:
         items.append({"id": data["id"], "title": data.get("title"), "message": data["message"],
                       "annotation": annotation})
     return items
+
+
+def anchors_without_effect(items: list[dict]) -> list[tuple[str, str, str]]:
+    """(task id, label, text) of every anchor segment left without an effect: Label Studio cannot make
+    the effect required for anchors only, so the check happens here."""
+    return [(item["id"], span.label, span.text) for item in items for span in item["annotation"].spans
+            if span.label in ANCHORS and span.effect is None]
 
 
 def _key(text: str) -> str:
@@ -170,6 +177,12 @@ def main() -> int:
         logger.error(f"no gold annotations at {args.gold}: export the test project from Label Studio (JSON)")
         return 1
     gold = load_gold(args.gold)
+    missing = anchors_without_effect(gold)
+    if missing:
+        for task_id, label, text in missing:
+            logger.error("anchor without an effect", extra={"extra": {"id": task_id, "label": label, "text": text}})
+        logger.error(f"{len(missing)} anchor(s) without an effect: complete them in Label Studio and export again")
+        return 3
 
     predictors: dict[str, Callable[[dict], Annotation | None]] = {}
     if "rules" in args.approaches:

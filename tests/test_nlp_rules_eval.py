@@ -6,7 +6,15 @@ import pytest
 
 from metro_malin.nlp import evaluate as evaluate_module
 from metro_malin.nlp.assemble import impacts
-from metro_malin.nlp.evaluate import evaluate_approach, impact_keys, load_gold, per_message, prf, span_keys
+from metro_malin.nlp.evaluate import (
+    anchors_without_effect,
+    evaluate_approach,
+    impact_keys,
+    load_gold,
+    per_message,
+    prf,
+    span_keys,
+)
 from metro_malin.nlp.label_studio import to_prediction
 from metro_malin.nlp.rules import extract
 from metro_malin.nlp.schema import Annotation, Span
@@ -164,3 +172,19 @@ def test_main_with_rules_and_camembert_file(gold_file, tmp_path, monkeypatch):
     assert evaluate_module.main() == 1
     monkeypatch.setattr("sys.argv", ["evaluate", "--gold", str(gold_file), "--approaches", "camembert"])
     assert evaluate_module.main() == 2
+
+
+def test_anchors_without_effect_are_reported(gold_file, tmp_path, monkeypatch):
+    items = load_gold(gold_file)
+    assert anchors_without_effect(items) == []
+
+    export = json.loads(gold_file.read_text())
+    export[0]["annotations"][0]["result"] = [r for r in export[0]["annotations"][0]["result"]
+                                             if r["from_name"] != "effect"]
+    broken = tmp_path / "broken.json"
+    broken.write_text(json.dumps(export, ensure_ascii=False))
+    assert anchors_without_effect(load_gold(broken)) == [("m1", "FROM", "Javel")]
+
+    monkeypatch.setattr("sys.argv", ["evaluate", "--gold", str(broken), "--approaches", "rules",
+                                     "--out", str(tmp_path / "r.json")])
+    assert evaluate_module.main() == 3

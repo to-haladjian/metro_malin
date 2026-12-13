@@ -1,6 +1,6 @@
 # Guide d'annotation des messages info trafic
 
-*Version 1.3. Toute modification des règles est notée dans le journal en fin de document.*
+*Version 1.4. Toute modification des règles est notée dans le journal en fin de document.*
 
 Ce guide fixe la façon d'annoter les messages info trafic PRIM. Les annotations servent à deux choses :
 
@@ -145,7 +145,7 @@ Chaque segment couvre **l'expression minimale** : pas de déterminant ni de pré
 | `RESUMPTION` | reprise estimée | Reprise estimée : [21h30] |
 | `ALTERNATIVE` | lignes de report conseillées, en un seul segment | Report : [Bus de ville 169 et 171] |
 
-**L'effet est porté par le segment d'ancrage** de chaque impact : `WHOLE_LINE`, `FROM` ou `STATION`. Quand ce segment est sélectionné, Label Studio affiche le choix de l'effet.
+**L'effet est porté par le segment d'ancrage** de chaque impact : `WHOLE_LINE`, `FROM` ou `STATION`. Quand ce segment est sélectionné, Label Studio affiche le choix de l'effet. Label Studio ne peut pas le rendre obligatoire pour ces seuls segments : un choix obligatoire « par région » serait exigé sur tous les segments. C'est donc la conversion de l'export qui signale chaque segment d'ancrage resté sans effet.
 
 ### Règles d'assemblage des impacts
 
@@ -312,7 +312,7 @@ Un seul impact `station` / `not_served` : « accès fermés » et « ne marquero
 
   <View visibleWhen="region-selected" whenTagName="span" whenLabelValue="WHOLE_LINE,FROM,STATION">
     <Header value="Effet de cet impact"/>
-    <Choices name="effect" toName="message" perRegion="true" choice="single" required="true">
+    <Choices name="effect" toName="message" perRegion="true" choice="single">
       <Choice value="interrupted"/>
       <Choice value="not_served"/>
       <Choice value="reduced_service"/>
@@ -374,3 +374,4 @@ Un seul impact `station` / `not_served` : « accès fermés » et « ne marquero
 | 2026-12-06 | 1.1 | Formulations du métro relevées sur 423 messages distincts : trafic qui reprend, « reste de la ligne », « de X vers Y », arrêt non marqué, causes complétées ; exemples 10 et 11 |
 | 2026-12-06 | 1.2 | Tirage du jeu de test équilibré par famille d'effet ; découpage gelé |
 | 2026-12-13 | 1.3 | Déroulement précisé : deux projets Label Studio (test sans suggestion, entraînement pré-annoté), conversion et évaluation outillées |
+| 2026-12-13 | 1.4 | Annexe A : l'effet n'est plus « obligatoire » dans Label Studio, qui l'exigeait sur tous les segments ; l'absence d'effet sur un ancrage est signalée à la conversion |
