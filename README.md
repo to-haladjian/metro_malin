@@ -13,7 +13,7 @@ Projet personnel technique, réalisé uniquement avec des outils et services gra
 | Cadrage | Contexte, besoins et audit (rapport §1-2), vérification des sources | ✅ |
 | Collecte info trafic | Collecteur PRIM → Supabase toutes les 15 minutes (GitHub Actions) | ✅ en production |
 | Données d'affluence | Validations, stations, calendrier, météo, profils horaires (`make data`) ; analyse exploratoire | ✅ `notebooks/ridership_exploration.ipynb` |
-| Compréhension des messages | Extraction des messages info trafic (tronçon, plage horaire, cause, effet) et rattachement aux stations ; comparaison règles / CamemBERT / LLM | en cours |
+| Compréhension des messages | Extraction des messages info trafic (tronçon, plage horaire, cause, effet) et rattachement aux stations ; comparaison règles / CamemBERT / LLM | en cours : [guide d'annotation](docs/annotation_guide.md), corpus tiré |
 | Prévision d'affluence | Modèle par station et par jour, déclinaison horaire, indice d'affluence | en cours |
 | Itinéraires | Graphe du métro et modèle de décision tenant compte des perturbations et de l'affluence | en cours |
 | API | Exposition de la prévision et des itinéraires | à faire |
@@ -41,6 +41,9 @@ make docker-build    # image Docker de l'API (puis make docker-run)
 make api             # API sur http://127.0.0.1:8000 (documentation interactive : /docs)
 make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_KEY, ~15 min)
 make notebooks       # ré-exécute les notebooks
+make annotation-corpus  # tire le corpus d'annotation des messages collectés (une seule fois : test gelé)
+make preannotate     # suggestions du LLM pour le jeu d'entraînement (jamais le test)
+make eval-nlp        # compare règles et LLM sur le jeu de test annoté à la main
 make help            # toutes les cibles
 ```
 
@@ -91,6 +94,16 @@ src/metro_malin/
     models.py          choix du LLM (Gemini ou Mistral), espacement des requêtes, nouvelles tentatives
     evaluate.py        `make eval-agent` : 42 cas, contrôles déterministes, IC bootstrap
   linking.py           noms de stations tels qu'écrits -> stations GTFS (rapidfuzz, abréviations)
+  nlp/
+    corpus.py          corpus d'annotation : messages distincts, gabarits, découpage train/test
+    schema.py          format d'annotation commun (segments, effet, cause, jours, indicateurs)
+    label_studio.py    conversions avec Label Studio (positions des segments)
+    rules.py           approche par règles
+    llm.py             approche LLM (consignes tirées du guide)
+    assemble.py        segments -> impacts (règles d'assemblage du guide)
+    preannotate.py     `make preannotate` : suggestions pour le jeu d'entraînement
+    camembert.py       approche CamemBERT : étiquettes BIO, classifieurs de l'effet et des choix
+    evaluate.py        `make eval-nlp` : F1 par segment et par impact, choix, IC bootstrap
   ui/
     state.py           tables chargées une fois, horloge, assistant, secrets Streamlit
     components.py      sélecteurs de station, couleurs des lignes, échelle d'affluence, carte d'itinéraire
@@ -126,6 +139,7 @@ Dockerfile             image de l'API (tables de data/serving/), construite et t
     crowding.py        indice d'affluence horaire (1 = pointe habituelle de la station)
 notebooks/
   ridership_exploration.ipynb   analyse exploratoire de l'affluence
+  camembert_extraction.ipynb    approche CamemBERT (à exécuter sur un GPU gratuit Kaggle ou Colab)
 scripts/
   collect_disruptions.py   point d'entrée du cron
   capture_sample.py        capture d'une vraie réponse PRIM comme fixture
@@ -141,11 +155,13 @@ docs/
   routing.md               graphe, modèle de décision et rejeu des perturbations
   agent.md                 assistant : conception, garde-fous, évaluation
   deployment.md            déploiement de l'interface (Streamlit Community Cloud) et de l'API (Docker)
+  annotation_guide.md      guide d'annotation des messages info trafic
 reports/forecast_evaluation.json  scores de la prévision (validation et test)
 reports/route_replay.json         résultats du rejeu des perturbations
 reports/agent_evaluation.json     évaluation de l'assistant (42 cas)
 data/agent_eval/cases.jsonl       cas d'évaluation de l'assistant
 data/serving/                     tables de service versionnées (ODbL, © Île-de-France Mobilités)
+data/annotation/split.csv         découpage train/test gelé du corpus d'annotation (identifiants uniquement)
   pitch_mentor.md          proposition pour la session de mentorat
 ```
 

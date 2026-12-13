@@ -15,6 +15,9 @@ data/raw/
 data/interim/
 data/processed/
 mlruns/
+# Message texts stay out of the repo until the PRIM licence allows redistribution;
+# only the split (ids and template ids) is versioned.
+data/annotation/*.json
 mlflow.db
 *.db
 

@@ -48,6 +48,11 @@ agent = [
     "pydantic-ai-slim[google,mistral]>=1.0",
     "rapidfuzz>=3.9",
 ]
+# Message understanding: classifiers of the CamemBERT approach (the fine-tuning itself runs
+# in notebooks/camembert_extraction.ipynb, with transformers, on a free GPU).
+nlp = [
+    "scikit-learn>=1.4",
+]
 # Streamlit interface.
 ui = [
     "streamlit>=1.40",
