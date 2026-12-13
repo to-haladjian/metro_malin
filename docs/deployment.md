@@ -1,5 +1,7 @@
 # Déploiement de l'interface (Streamlit Community Cloud, gratuit)
 
+Application déployée : https://metromalin.streamlit.app/
+
 L'interface tourne en un seul processus. Elle lit les tables versionnées dans `data/serving/`, et les perturbations en direct dans la base Supabase alimentée par le collecteur.
 
 ## Préparer les données
