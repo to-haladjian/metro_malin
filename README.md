@@ -100,6 +100,7 @@ src/metro_malin/
     llm.py             approche LLM (consignes tirées du guide)
     assemble.py        segments -> impacts (règles d'assemblage du guide)
     preannotate.py     `make preannotate` : suggestions pour le jeu d'entraînement
+    camembert.py       approche CamemBERT : étiquettes BIO, classifieurs de l'effet et des choix
     evaluate.py        `make eval-nlp` : F1 par segment et par impact, choix, IC bootstrap
   ui/
     state.py           tables chargées une fois, horloge, assistant, secrets Streamlit
@@ -136,6 +137,7 @@ Dockerfile             image de l'API (tables de data/serving/), construite et t
     crowding.py        indice d'affluence horaire (1 = pointe habituelle de la station)
 notebooks/
   ridership_exploration.ipynb   analyse exploratoire de l'affluence
+  camembert_extraction.ipynb    approche CamemBERT (à exécuter sur un GPU gratuit Kaggle ou Colab)
 scripts/
   collect_disruptions.py   point d'entrée du cron
   capture_sample.py        capture d'une vraie réponse PRIM comme fixture
