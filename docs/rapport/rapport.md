@@ -380,7 +380,7 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 
 - **Dépôt** : https://github.com/to-haladjian/metro_malin
 - **Image Docker de l'API** : `ghcr.io/to-haladjian/metro_malin:latest`
-- **Démonstration** : interface Streamlit (lien à ajouter après déploiement, voir `docs/deployment.md`)
+- **Démonstration** : https://metromalin.streamlit.app/ (interface Streamlit, déployée sur Streamlit Community Cloud)
 - **Documentation détaillée** :
   - `docs/sources.md` : inventaire des sources et licences ;
   - `docs/forecast.md` : prévision d'affluence ;

@@ -4,6 +4,8 @@ Assistant pour le métro parisien. Il prévoit l'affluence par station, recomman
 
 Projet personnel technique, réalisé uniquement avec des outils et services gratuits.
 
+**Démo :** https://metromalin.streamlit.app/ · **Image Docker de l'API :** `ghcr.io/to-haladjian/metro_malin:latest`
+
 ## Avancement
 
 | Brique | Contenu | État |
