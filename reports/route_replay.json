@@ -1,0 +1,262 @@
+{
+ "selection": {
+  "records": 686,
+  "collected_until": "2026-12-06T18:52:29.796350+00:00",
+  "placed_unique": 546,
+  "not_placed": {
+   "no effect on service in the short label": 1
+  },
+  "available_per_effect": {
+   "disrupted": 180,
+   "interrupted": 34,
+   "not_served": 19,
+   "slowed": 38,
+   "train_held": 275
+  },
+  "replayed_per_effect": {
+   "disrupted": 15,
+   "interrupted": 15,
+   "not_served": 15,
+   "slowed": 15,
+   "train_held": 15
+  }
+ },
+ "overall": {
+  "trips": 374,
+  "disruptions": 75,
+  "ignore_cut_share": 0.3983957219251337,
+  "ignore_minutes_lost_mean": 0.37542579507270996,
+  "no_metro_route_share": 0.232620320855615,
+  "crowd_aversion": {
+   "0.5": {
+    "rerouted_share": 0.05226480836236934,
+    "exposure_avoided": 0.02258984293772026,
+    "extra_minutes_mean": -0.008059031554624134,
+    "extra_minutes_median_when_rerouted": 0.08444568038561329
+   },
+   "1": {
+    "rerouted_share": 0.06968641114982578,
+    "exposure_avoided": 0.028888459597676275,
+    "extra_minutes_mean": 0.00045092948249410975,
+    "extra_minutes_median_when_rerouted": 0.14173264411437714
+   },
+   "2": {
+    "rerouted_share": 0.156794425087108,
+    "exposure_avoided": 0.045391480029523645,
+    "extra_minutes_mean": 0.08712419265077917,
+    "extra_minutes_median_when_rerouted": 0.3499999999999943
+   },
+   "4": {
+    "rerouted_share": 0.21602787456445993,
+    "exposure_avoided": 0.05956856157304746,
+    "extra_minutes_mean": 0.2617580377659113,
+    "extra_minutes_median_when_rerouted": 0.5470904095904086
+   }
+  }
+ },
+ "overall_ci95": {
+  "ignore_cut_share": [
+   0.2913963599088185,
+   0.5066666666666667
+  ],
+  "exposure_avoided_0.5": [
+   0.007911368525438195,
+   0.04027506886882553
+  ],
+  "extra_minutes_mean_0.5": [
+   -0.031262757562594515,
+   0.010879275040503449
+  ],
+  "exposure_avoided_1": [
+   0.013779479438906783,
+   0.047193047015874665
+  ],
+  "extra_minutes_mean_1": [
+   -0.025762902942239325,
+   0.02579360346868859
+  ],
+  "exposure_avoided_2": [
+   0.029537569718848307,
+   0.0632623916646305
+  ],
+  "extra_minutes_mean_2": [
+   0.024967230678457603,
+   0.15427095118388318
+  ],
+  "exposure_avoided_4": [
+   0.04096114052539057,
+   0.07978987878348427
+  ],
+  "extra_minutes_mean_4": [
+   0.12166615986607081,
+   0.43241063212417974
+  ]
+ },
+ "by_effect": {
+  "disrupted": {
+   "trips": 75,
+   "disruptions": 15,
+   "ignore_cut_share": 0.0,
+   "ignore_minutes_lost_mean": 0.38251208446251683,
+   "no_metro_route_share": 0.0,
+   "crowd_aversion": {
+    "0.5": {
+     "rerouted_share": 0.08,
+     "exposure_avoided": 0.02353554572526484,
+     "extra_minutes_mean": -0.010055369936284416,
+     "extra_minutes_median_when_rerouted": 0.07587121212121328
+    },
+    "1": {
+     "rerouted_share": 0.09333333333333334,
+     "exposure_avoided": 0.031511027600679586,
+     "extra_minutes_mean": 0.02256119911557872,
+     "extra_minutes_median_when_rerouted": 0.07674242424242372
+    },
+    "2": {
+     "rerouted_share": 0.22666666666666666,
+     "exposure_avoided": 0.05619874144667791,
+     "extra_minutes_mean": 0.15585742819165208,
+     "extra_minutes_median_when_rerouted": 0.3333333333333286
+    },
+    "4": {
+     "rerouted_share": 0.29333333333333333,
+     "exposure_avoided": 0.07459072776604347,
+     "extra_minutes_mean": 0.4149235593314674,
+     "extra_minutes_median_when_rerouted": 0.8903070175438579
+    }
+   }
+  },
+  "interrupted": {
+   "trips": 75,
+   "disruptions": 15,
+   "ignore_cut_share": 1.0,
+   "ignore_minutes_lost_mean": null,
+   "no_metro_route_share": 0.6133333333333333,
+   "crowd_aversion": {
+    "0.5": {
+     "rerouted_share": 0.034482758620689655,
+     "exposure_avoided": 0.004978551984803903,
+     "extra_minutes_mean": 0.009893267651888322,
+     "extra_minutes_median_when_rerouted": 0.28690476190476133
+    },
+    "1": {
+     "rerouted_share": 0.034482758620689655,
+     "exposure_avoided": 0.004978551984803903,
+     "extra_minutes_mean": 0.009893267651888322,
+     "extra_minutes_median_when_rerouted": 0.28690476190476133
+    },
+    "2": {
+     "rerouted_share": 0.10344827586206896,
+     "exposure_avoided": 0.02128033847844546,
+     "extra_minutes_mean": 0.11621510673234806,
+     "extra_minutes_median_when_rerouted": 1.408333333333335
+    },
+    "4": {
+     "rerouted_share": 0.20689655172413793,
+     "exposure_avoided": 0.047288581250537365,
+     "extra_minutes_mean": 0.6250831391109258,
+     "extra_minutes_median_when_rerouted": 2.966666666666667
+    }
+   }
+  },
+  "not_served": {
+   "trips": 74,
+   "disruptions": 15,
+   "ignore_cut_share": 1.0,
+   "ignore_minutes_lost_mean": null,
+   "no_metro_route_share": 0.5540540540540541,
+   "crowd_aversion": {
+    "0.5": {
+     "rerouted_share": 0.030303030303030304,
+     "exposure_avoided": 0.057026967791298566,
+     "extra_minutes_mean": -0.04927500814597586,
+     "extra_minutes_median_when_rerouted": -1.6260752688172033
+    },
+    "1": {
+     "rerouted_share": 0.09090909090909091,
+     "exposure_avoided": 0.0897797355507749,
+     "extra_minutes_mean": -0.05691018342820991,
+     "extra_minutes_median_when_rerouted": -0.4509803921568647
+    },
+    "2": {
+     "rerouted_share": 0.30303030303030304,
+     "exposure_avoided": 0.11430558803048385,
+     "extra_minutes_mean": 0.08326516410007882,
+     "extra_minutes_median_when_rerouted": 0.4172008547008552
+    },
+    "4": {
+     "rerouted_share": 0.36363636363636365,
+     "exposure_avoided": 0.13320787514419696,
+     "extra_minutes_mean": 0.3032921787091369,
+     "extra_minutes_median_when_rerouted": 0.5023504273504269
+    }
+   }
+  },
+  "slowed": {
+   "trips": 75,
+   "disruptions": 15,
+   "ignore_cut_share": 0.0,
+   "ignore_minutes_lost_mean": 0.6939098337824989,
+   "no_metro_route_share": 0.0,
+   "crowd_aversion": {
+    "0.5": {
+     "rerouted_share": 0.06666666666666667,
+     "exposure_avoided": 0.02560295275491331,
+     "extra_minutes_mean": -0.009105935127674153,
+     "extra_minutes_median_when_rerouted": 0.2148809523809554
+    },
+    "1": {
+     "rerouted_share": 0.08,
+     "exposure_avoided": 0.02637671464000435,
+     "extra_minutes_mean": -0.006131576153315166,
+     "extra_minutes_median_when_rerouted": 0.21897893772893973
+    },
+    "2": {
+     "rerouted_share": 0.16,
+     "exposure_avoided": 0.04023611892012491,
+     "extra_minutes_mean": 0.08945361780435751,
+     "extra_minutes_median_when_rerouted": 0.3229166666666661
+    },
+    "4": {
+     "rerouted_share": 0.21333333333333335,
+     "exposure_avoided": 0.04695041640261288,
+     "extra_minutes_mean": 0.12470646082190648,
+     "extra_minutes_median_when_rerouted": 0.3500628456510775
+    }
+   }
+  },
+  "train_held": {
+   "trips": 75,
+   "disruptions": 15,
+   "ignore_cut_share": 0.0,
+   "ignore_minutes_lost_mean": 0.04985546697311406,
+   "no_metro_route_share": 0.0,
+   "crowd_aversion": {
+    "0.5": {
+     "rerouted_share": 0.02666666666666667,
+     "exposure_avoided": 0.011499555053469113,
+     "extra_minutes_mean": 0.006177684407096109,
+     "extra_minutes_median_when_rerouted": 0.2316631652661041
+    },
+    "1": {
+     "rerouted_share": 0.04,
+     "exposure_avoided": 0.015560903770970635,
+     "extra_minutes_mean": 0.006511017740429447,
+     "extra_minutes_median_when_rerouted": 0.2285714285714313
+    },
+    "2": {
+     "rerouted_share": 0.04,
+     "exposure_avoided": 0.015560903770970635,
+     "extra_minutes_mean": 0.006511017740429447,
+     "extra_minutes_median_when_rerouted": 0.2285714285714313
+    },
+    "4": {
+     "rerouted_share": 0.08,
+     "exposure_avoided": 0.021929768368101343,
+     "extra_minutes_mean": 0.08688336527593504,
+     "extra_minutes_median_when_rerouted": 0.42571078431372555
+    }
+   }
+  }
+ }
+}

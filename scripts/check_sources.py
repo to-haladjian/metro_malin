@@ -1,6 +1,6 @@
 """Check, read-only, that every data source of the project responds.
 
-Removes the data risk before phase 1: latest published validation period, yearly archives,
+Removes the data risk before building the dataset: latest published validation period, yearly archives,
 downloadable GTFS, Open-Meteo, and PRIM when a token is present.
 Exit code 1 if a required source fails.
 """

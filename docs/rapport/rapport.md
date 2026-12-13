@@ -4,7 +4,7 @@
 
 > Source unique du rapport, convertie vers le modèle Word en fin de projet :
 > `pandoc rapport.md -o rapport.docx --reference-doc="../../../Template+de+rapport+de+conduite+de+projet (1).docx"`.
-> Les sections 1 et 2 sont rédigées en phase 0 ; les autres seront complétées au fil des phases.
+> Les sections 1 et 2 sont rédigées ; les autres seront complétées au fil du projet.
 
 ---
 
@@ -102,10 +102,10 @@ flowchart LR
 | Scalabilité et coût | Faible charge, coût nul | Rester gratuit en ajoutant ML et LLM |
 | Qualité et fiabilité | Aucun test automatisé ni suivi de la disponibilité des sources | Il faut des tests, une CI et des alertes |
 
-**Écarts majeurs et premières actions (phase 0).**
+**Écarts majeurs et premières actions.**
 1. *Pas d'historique des perturbations* → collecteur PRIM toutes les 15 minutes vers une base Supabase, idempotent, avec un journal des exécutions et une alerte en cas d'échec.
 2. *Pas de vérification des sources* → script `check_sources` exécutable à la demande.
-3. *Pas d'affluence* → prévision à partir des validations historiques (phase 2).
+3. *Pas d'affluence* → prévision à partir des validations historiques.
 
 ```mermaid
 flowchart LR
@@ -118,11 +118,11 @@ flowchart LR
 ---
 
 ## 3. Identification d'une solution technique cible
-*À rédiger en phase 3 : comparatif (itinéraire temps seul / règles / ML + optimisation + agent), avantages et inconvénients, schéma d'architecture cible, facteurs clés de succès, priorisation des cas d'usage.*
+*À rédiger avec le modèle de décision : comparatif (itinéraire temps seul / règles / ML + optimisation + agent), avantages et inconvénients, schéma d'architecture cible, facteurs clés de succès, priorisation des cas d'usage.*
 
 ## 4. Appui stratégique et méthodologique
 ### 4.1 Proposition de démarche projet
-*Feuille de route en 8 phases (0 à 7), CRISP-DM, jalons.*
+*Feuille de route par jalons, CRISP-DM.*
 ### 4.2 Aide à la prise de décision
 *Risques et opportunités, scénarios budgétaires (0 € aujourd'hui vs passage à l'échelle payant), KPI métier et techniques, impacts éthiques et légaux.*
 

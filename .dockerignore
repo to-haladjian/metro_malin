@@ -1,0 +1,8 @@
+# Only pyproject, README, src and data/serving go into the image.
+*
+!pyproject.toml
+!README.md
+!src/
+!data/serving/
+**/__pycache__
+**/*.pyc

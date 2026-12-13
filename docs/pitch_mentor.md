@@ -20,7 +20,7 @@ Quand une ligne de métro est perturbée ou qu'une station s'annonce saturée, l
 
 ## Faisabilité (vérifiée)
 - Toutes les sources répondent sans compte, sauf PRIM (gratuit) : `make check-sources`.
-- L'historique des perturbations n'existe pas en open data. Un collecteur tourne donc toutes les 15 minutes depuis la phase 0 (GitHub Actions → Supabase, gratuit).
+- L'historique des perturbations n'existe pas en open data. Un collecteur tourne donc toutes les 15 minutes depuis le début du projet (GitHub Actions → Supabase, gratuit).
 - **Coût total : 0 €** (offres gratuites uniquement).
 
 ## Indicateurs de réussite
@@ -29,6 +29,6 @@ Quand une ligne de métro est perturbée ou qu'une station s'annonce saturée, l
 - **Agent** : exactitude des appels d'outils, taux de refus correct, cohérence des chiffres, avec IC à 95 %.
 
 ## Questions pour le mentor
-1. Le périmètre (métro seul ; RER et accessibilité en perspectives) est-il suffisant pour l'étape 1 ?
+1. Le périmètre (métro seul ; RER et accessibilité en perspectives) est-il suffisant pour le projet personnel technique ?
 2. Le rapport de conduite de projet peut-il s'appuyer sur un commanditaire fictif (une équipe produit d'application voyageurs) ?
 3. Quel niveau de détail est attendu pour la démonstration en soutenance ?

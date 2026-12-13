@@ -23,6 +23,39 @@ data = [
     "python-calamine>=0.2",
     "holidays>=0.50",
 ]
+# Metro graph and routing.
+graph = [
+    "networkx>=3.3",
+    "holidays>=0.50",
+    "pandas>=2.2",
+    "pyarrow>=16",
+]
+# Daily entries forecast and crowding index.
+forecast = [
+    "lightgbm>=4.3",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "holidays>=0.50",
+]
+# HTTP API.
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+]
+# LLM assistant (Gemini free tier, or Mistral, through Pydantic AI) and station-name matching.
+agent = [
+    "pydantic-ai-slim[google,mistral]>=1.0",
+    "rapidfuzz>=3.9",
+]
+# Streamlit interface.
+ui = [
+    "streamlit>=1.40",
+]
+# Experiment tracking (local MLflow: SQLite + files).
+tracking = [
+    "mlflow>=2.16",
+]
 notebook = [
     "jupyter>=1.0",
     "ipykernel>=6.29",

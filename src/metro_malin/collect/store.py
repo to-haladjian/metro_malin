@@ -9,7 +9,7 @@ Two tables:
 
 import re
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import quote, unquote
 
 from sqlalchemy import JSON, DateTime, Engine, Integer, String, Text, create_engine, select
@@ -143,3 +143,30 @@ def upsert_disruptions(session: Session, records: Iterable[DisruptionRecord], se
 
 def record_run(session: Session, run: CollectorRun) -> None:
     session.add(run)
+
+
+RECORD_COLUMNS = ("id", "cause", "severity", "title", "short_message", "message", "impacted_lines",
+                  "application_periods", "first_seen_at", "last_seen_at")
+
+
+def _aware(value: datetime | None) -> datetime | None:
+    """SQLite returns naive datetimes; stored times are UTC."""
+    return value.replace(tzinfo=timezone.utc) if value is not None and value.tzinfo is None else value
+
+
+def disruption_records(engine: Engine, *, seen_since: datetime | None = None, mode: str | None = None) -> list[dict]:
+    """Collected disruptions as plain dicts, optionally only those seen since a time (still
+    published) and those touching a mode ("Metro")."""
+    query = select(Disruption)
+    if seen_since is not None:
+        query = query.where(Disruption.last_seen_at >= seen_since)
+    with Session(engine) as session:
+        rows = session.scalars(query).all()
+    records = []
+    for row in rows:
+        record = {column: getattr(row, column) for column in RECORD_COLUMNS}
+        record["first_seen_at"], record["last_seen_at"] = _aware(row.first_seen_at), _aware(row.last_seen_at)
+        if mode is None or any(line.get("mode") == mode for line in record["impacted_lines"] or []):
+            records.append(record)
+    return records
+
