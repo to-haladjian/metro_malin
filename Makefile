@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle docker-build docker-run annotation-corpus
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle docker-build docker-run annotation-corpus preannotate eval-nlp
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -92,3 +92,9 @@ notebooks:  ## Re-execute the notebooks in place (needs `make data`)
 
 annotation-corpus:  ## Draw the annotation train/test split from the collected messages (once: test is frozen)
 	$(PY) -m metro_malin.nlp.corpus
+
+preannotate:  ## LLM suggestions for the training tasks, to correct in Label Studio (never the test set)
+	$(PY) -m metro_malin.nlp.preannotate
+
+eval-nlp:  ## Compare rules and LLM extraction on the hand-annotated test set (Label Studio export)
+	$(PY) -m metro_malin.nlp.evaluate
