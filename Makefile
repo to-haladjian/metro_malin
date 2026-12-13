@@ -11,7 +11,7 @@ help:  ## List the targets
 
 setup:  ## Create the virtual environment and install the project with every extra
 	uv venv
-	uv pip install -e ".[collect,data,graph,forecast,tracking,api,agent,ui,notebook,dev]"
+	uv pip install -e ".[collect,data,graph,forecast,tracking,api,agent,ui,nlp,notebook,dev]"
 
 lint:  ## Check the code with ruff
 	$(PY) -m ruff check .
