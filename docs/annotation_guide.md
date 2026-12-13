@@ -1,6 +1,6 @@
 # Guide d'annotation des messages info trafic
 
-*Version 1.2. Toute modification des règles est notée dans le journal en fin de document.*
+*Version 1.3. Toute modification des règles est notée dans le journal en fin de document.*
 
 Ce guide fixe la façon d'annoter les messages info trafic PRIM. Les annotations servent à deux choses :
 
@@ -175,8 +175,10 @@ La conversion vers `DisruptionInfo` est automatique et suit l'ordre de lecture :
 
 ## 5. Déroulement
 
-1. **Annotation dans Label Studio** : segments, effet sur chaque segment d'ancrage, choix au niveau du message.
-2. **Conversion** : un script transforme l'export Label Studio en enregistrements `DisruptionInfo`. Il complète l'année des dates à partir de la date de première collecte du message (§6, règle des dates).
+1. **Annotation dans Label Studio**, dans deux projets séparés :
+   - **jeu de test** : `test_tasks.json` est importé **sans aucune suggestion** et annoté entièrement à la main ;
+   - **jeu d'entraînement** : `train_tasks_preannotated.json` (produit par `make preannotate`) est importé avec les suggestions du LLM, et chacune est vérifiée et corrigée.
+2. **Conversion** : l'export JSON de Label Studio est converti en annotations (segments et choix), puis en impacts selon les règles d'assemblage (§4). Les dates et les heures sont comparées telles qu'écrites, après normalisation : compléter l'année n'est pas nécessaire pour comparer les approches. L'export du jeu de test est enregistré dans `data/annotation/test_annotated.json`, puis `make eval-nlp` compare les approches.
 3. **Relecture (jeu de test uniquement)** : l'enregistrement converti est relu à côté du texte. Le rattachement proposé pour chaque nom de station (identifiant GTFS) est validé ou corrigé. Cette relecture produit la référence du rattachement.
 4. **Gel du jeu de test** : la liste de ses identifiants et l'empreinte du fichier de référence sont versionnées. Plus rien n'y change ensuite, sauf correction d'une erreur avérée, qui est tracée dans le journal.
 
@@ -371,3 +373,4 @@ Un seul impact `station` / `not_served` : « accès fermés » et « ne marquero
 | 2026-11-30 | 1.0 | Première version, écrite à partir des 864 messages de la première collecte |
 | 2026-12-06 | 1.1 | Formulations du métro relevées sur 423 messages distincts : trafic qui reprend, « reste de la ligne », « de X vers Y », arrêt non marqué, causes complétées ; exemples 10 et 11 |
 | 2026-12-06 | 1.2 | Tirage du jeu de test équilibré par famille d'effet ; découpage gelé |
+| 2026-12-13 | 1.3 | Déroulement précisé : deux projets Label Studio (test sans suggestion, entraînement pré-annoté), conversion et évaluation outillées |

@@ -40,6 +40,8 @@ make api             # API sur http://127.0.0.1:8000 (documentation interactive 
 make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_KEY, ~15 min)
 make notebooks       # ré-exécute les notebooks
 make annotation-corpus  # tire le corpus d'annotation des messages collectés (une seule fois : test gelé)
+make preannotate     # suggestions du LLM pour le jeu d'entraînement (jamais le test)
+make eval-nlp        # compare règles et LLM sur le jeu de test annoté à la main
 make help            # toutes les cibles
 ```
 
@@ -92,6 +94,13 @@ src/metro_malin/
   linking.py           noms de stations tels qu'écrits -> stations GTFS (rapidfuzz, abréviations)
   nlp/
     corpus.py          corpus d'annotation : messages distincts, gabarits, découpage train/test
+    schema.py          format d'annotation commun (segments, effet, cause, jours, indicateurs)
+    label_studio.py    conversions avec Label Studio (positions des segments)
+    rules.py           approche par règles
+    llm.py             approche LLM (consignes tirées du guide)
+    assemble.py        segments -> impacts (règles d'assemblage du guide)
+    preannotate.py     `make preannotate` : suggestions pour le jeu d'entraînement
+    evaluate.py        `make eval-nlp` : F1 par segment et par impact, choix, IC bootstrap
   ui/
     state.py           tables chargées une fois, horloge, assistant, secrets Streamlit
     components.py      sélecteurs de station, couleurs des lignes, échelle d'affluence, carte d'itinéraire
