@@ -1,17 +1,17 @@
 {
  "selection": {
-  "records": 686,
-  "collected_until": "2026-12-06T18:52:29.796350+00:00",
-  "placed_unique": 546,
+  "records": 866,
+  "collected_until": "2026-12-07T18:52:30.392491+00:00",
+  "placed_unique": 689,
   "not_placed": {
    "no effect on service in the short label": 1
   },
   "available_per_effect": {
-   "disrupted": 180,
-   "interrupted": 34,
-   "not_served": 19,
-   "slowed": 38,
-   "train_held": 275
+   "disrupted": 213,
+   "interrupted": 44,
+   "not_served": 21,
+   "slowed": 50,
+   "train_held": 361
   },
   "replayed_per_effect": {
    "disrupted": 15,
@@ -22,74 +22,74 @@
   }
  },
  "overall": {
-  "trips": 374,
+  "trips": 375,
   "disruptions": 75,
-  "ignore_cut_share": 0.3983957219251337,
-  "ignore_minutes_lost_mean": 0.37542579507270996,
-  "no_metro_route_share": 0.232620320855615,
+  "ignore_cut_share": 0.4,
+  "ignore_minutes_lost_mean": 0.5379487787353914,
+  "no_metro_route_share": 0.2,
   "crowd_aversion": {
    "0.5": {
-    "rerouted_share": 0.05226480836236934,
-    "exposure_avoided": 0.02258984293772026,
-    "extra_minutes_mean": -0.008059031554624134,
-    "extra_minutes_median_when_rerouted": 0.08444568038561329
+    "rerouted_share": 0.06,
+    "exposure_avoided": 0.03397288801069942,
+    "extra_minutes_mean": -0.027900695783986507,
+    "extra_minutes_median_when_rerouted": -0.16290959040958786
    },
    "1": {
-    "rerouted_share": 0.06968641114982578,
-    "exposure_avoided": 0.028888459597676275,
-    "extra_minutes_mean": 0.00045092948249410975,
-    "extra_minutes_median_when_rerouted": 0.14173264411437714
+    "rerouted_share": 0.07666666666666666,
+    "exposure_avoided": 0.03990703566939424,
+    "extra_minutes_mean": -0.0197070145089186,
+    "extra_minutes_median_when_rerouted": 0.05000000000000426
    },
    "2": {
-    "rerouted_share": 0.156794425087108,
-    "exposure_avoided": 0.045391480029523645,
-    "extra_minutes_mean": 0.08712419265077917,
-    "extra_minutes_median_when_rerouted": 0.3499999999999943
+    "rerouted_share": 0.14333333333333334,
+    "exposure_avoided": 0.05597270146647948,
+    "extra_minutes_mean": 0.07879314437812755,
+    "extra_minutes_median_when_rerouted": 0.47136752136752236
    },
    "4": {
-    "rerouted_share": 0.21602787456445993,
-    "exposure_avoided": 0.05956856157304746,
-    "extra_minutes_mean": 0.2617580377659113,
-    "extra_minutes_median_when_rerouted": 0.5470904095904086
+    "rerouted_share": 0.19,
+    "exposure_avoided": 0.06732131052896528,
+    "extra_minutes_mean": 0.1259707318034467,
+    "extra_minutes_median_when_rerouted": 0.6138868523949199
    }
   }
  },
  "overall_ci95": {
   "ignore_cut_share": [
-   0.2913963599088185,
-   0.5066666666666667
+   0.29333333333333333,
+   0.52
   ],
   "exposure_avoided_0.5": [
-   0.007911368525438195,
-   0.04027506886882553
+   0.017306540557115748,
+   0.0514802796455343
   ],
   "extra_minutes_mean_0.5": [
-   -0.031262757562594515,
-   0.010879275040503449
+   -0.0597945710108491,
+   0.00011502174627750528
   ],
   "exposure_avoided_1": [
-   0.013779479438906783,
-   0.047193047015874665
+   0.02083601260407349,
+   0.059869700321117936
   ],
   "extra_minutes_mean_1": [
-   -0.025762902942239325,
-   0.02579360346868859
+   -0.052364326251324804,
+   0.01230333564028551
   ],
   "exposure_avoided_2": [
-   0.029537569718848307,
-   0.0632623916646305
+   0.0372436533897854,
+   0.0747761914443875
   ],
   "extra_minutes_mean_2": [
-   0.024967230678457603,
-   0.15427095118388318
+   0.018359332917273312,
+   0.14531306214529618
   ],
   "exposure_avoided_4": [
-   0.04096114052539057,
-   0.07978987878348427
+   0.048846874028043274,
+   0.08610760637405009
   ],
   "extra_minutes_mean_4": [
-   0.12166615986607081,
-   0.43241063212417974
+   -0.11324973138308397,
+   0.31080220222057775
   ]
  },
  "by_effect": {
@@ -97,32 +97,32 @@
    "trips": 75,
    "disruptions": 15,
    "ignore_cut_share": 0.0,
-   "ignore_minutes_lost_mean": 0.38251208446251683,
+   "ignore_minutes_lost_mean": 1.114910721649901,
    "no_metro_route_share": 0.0,
    "crowd_aversion": {
     "0.5": {
-     "rerouted_share": 0.08,
-     "exposure_avoided": 0.02353554572526484,
-     "extra_minutes_mean": -0.010055369936284416,
-     "extra_minutes_median_when_rerouted": 0.07587121212121328
+     "rerouted_share": 0.12,
+     "exposure_avoided": 0.051268811867445474,
+     "extra_minutes_mean": -0.028005432761343294,
+     "extra_minutes_median_when_rerouted": 0.1030303030303017
     },
     "1": {
-     "rerouted_share": 0.09333333333333334,
-     "exposure_avoided": 0.031511027600679586,
-     "extra_minutes_mean": 0.02256119911557872,
-     "extra_minutes_median_when_rerouted": 0.07674242424242372
+     "rerouted_share": 0.14666666666666667,
+     "exposure_avoided": 0.06059971153535204,
+     "extra_minutes_mean": -0.00516749967993204,
+     "extra_minutes_median_when_rerouted": 0.217541747823077
     },
     "2": {
      "rerouted_share": 0.22666666666666666,
-     "exposure_avoided": 0.05619874144667791,
-     "extra_minutes_mean": 0.15585742819165208,
-     "extra_minutes_median_when_rerouted": 0.3333333333333286
+     "exposure_avoided": 0.07893483140645075,
+     "extra_minutes_mean": 0.21509297971983424,
+     "extra_minutes_median_when_rerouted": 0.6083333333333343
     },
     "4": {
      "rerouted_share": 0.29333333333333333,
-     "exposure_avoided": 0.07459072776604347,
-     "extra_minutes_mean": 0.4149235593314674,
-     "extra_minutes_median_when_rerouted": 0.8903070175438579
+     "exposure_avoided": 0.09025590982896758,
+     "extra_minutes_mean": 0.10913423040814373,
+     "extra_minutes_median_when_rerouted": 0.8062488947833799
     }
    }
   },
@@ -131,64 +131,64 @@
    "disruptions": 15,
    "ignore_cut_share": 1.0,
    "ignore_minutes_lost_mean": null,
-   "no_metro_route_share": 0.6133333333333333,
+   "no_metro_route_share": 0.5466666666666666,
    "crowd_aversion": {
     "0.5": {
-     "rerouted_share": 0.034482758620689655,
-     "exposure_avoided": 0.004978551984803903,
-     "extra_minutes_mean": 0.009893267651888322,
-     "extra_minutes_median_when_rerouted": 0.28690476190476133
+     "rerouted_share": 0.029411764705882353,
+     "exposure_avoided": 0.004332840273508887,
+     "extra_minutes_mean": 0.012254901960784348,
+     "extra_minutes_median_when_rerouted": 0.41666666666666785
     },
     "1": {
-     "rerouted_share": 0.034482758620689655,
-     "exposure_avoided": 0.004978551984803903,
-     "extra_minutes_mean": 0.009893267651888322,
-     "extra_minutes_median_when_rerouted": 0.28690476190476133
+     "rerouted_share": 0.058823529411764705,
+     "exposure_avoided": 0.004754107022029275,
+     "extra_minutes_mean": 0.013725490196078383,
+     "extra_minutes_median_when_rerouted": 0.2333333333333325
     },
     "2": {
-     "rerouted_share": 0.10344827586206896,
-     "exposure_avoided": 0.02128033847844546,
-     "extra_minutes_mean": 0.11621510673234806,
-     "extra_minutes_median_when_rerouted": 1.408333333333335
+     "rerouted_share": 0.14705882352941177,
+     "exposure_avoided": 0.025512668496144864,
+     "extra_minutes_mean": 0.15016801075268807,
+     "extra_minutes_median_when_rerouted": 0.41666666666666785
     },
     "4": {
-     "rerouted_share": 0.20689655172413793,
-     "exposure_avoided": 0.047288581250537365,
-     "extra_minutes_mean": 0.6250831391109258,
-     "extra_minutes_median_when_rerouted": 2.966666666666667
+     "rerouted_share": 0.20588235294117646,
+     "exposure_avoided": 0.03759201085446029,
+     "extra_minutes_mean": 0.3319256658982577,
+     "extra_minutes_median_when_rerouted": 0.8666666666666671
     }
    }
   },
   "not_served": {
-   "trips": 74,
+   "trips": 75,
    "disruptions": 15,
    "ignore_cut_share": 1.0,
    "ignore_minutes_lost_mean": null,
-   "no_metro_route_share": 0.5540540540540541,
+   "no_metro_route_share": 0.4533333333333333,
    "crowd_aversion": {
     "0.5": {
-     "rerouted_share": 0.030303030303030304,
-     "exposure_avoided": 0.057026967791298566,
-     "extra_minutes_mean": -0.04927500814597586,
-     "extra_minutes_median_when_rerouted": -1.6260752688172033
+     "rerouted_share": 0.12195121951219512,
+     "exposure_avoided": 0.09076394359786244,
+     "extra_minutes_mean": -0.11696525619193739,
+     "extra_minutes_median_when_rerouted": -0.8994623655913969
     },
     "1": {
-     "rerouted_share": 0.09090909090909091,
-     "exposure_avoided": 0.0897797355507749,
-     "extra_minutes_mean": -0.05691018342820991,
-     "extra_minutes_median_when_rerouted": -0.4509803921568647
+     "rerouted_share": 0.17073170731707318,
+     "exposure_avoided": 0.10798427928731447,
+     "extra_minutes_mean": -0.10000770981597323,
+     "extra_minutes_median_when_rerouted": -0.7780688659999022
     },
     "2": {
-     "rerouted_share": 0.30303030303030304,
-     "exposure_avoided": 0.11430558803048385,
-     "extra_minutes_mean": 0.08326516410007882,
-     "extra_minutes_median_when_rerouted": 0.4172008547008552
+     "rerouted_share": 0.24390243902439024,
+     "exposure_avoided": 0.11344315302417107,
+     "extra_minutes_mean": -0.04413858594853138,
+     "extra_minutes_median_when_rerouted": 0.06568627450980724
     },
     "4": {
-     "rerouted_share": 0.36363636363636365,
-     "exposure_avoided": 0.13320787514419696,
-     "extra_minutes_mean": 0.3032921787091369,
-     "extra_minutes_median_when_rerouted": 0.5023504273504269
+     "rerouted_share": 0.2926829268292683,
+     "exposure_avoided": 0.12618245692192498,
+     "extra_minutes_mean": 0.05563809539589367,
+     "extra_minutes_median_when_rerouted": 0.2763700351935663
     }
    }
   },
@@ -196,32 +196,32 @@
    "trips": 75,
    "disruptions": 15,
    "ignore_cut_share": 0.0,
-   "ignore_minutes_lost_mean": 0.6939098337824989,
+   "ignore_minutes_lost_mean": 0.36060643262709136,
    "no_metro_route_share": 0.0,
    "crowd_aversion": {
     "0.5": {
-     "rerouted_share": 0.06666666666666667,
-     "exposure_avoided": 0.02560295275491331,
-     "extra_minutes_mean": -0.009105935127674153,
-     "extra_minutes_median_when_rerouted": 0.2148809523809554
+     "rerouted_share": 0.02666666666666667,
+     "exposure_avoided": 0.003613550486415873,
+     "extra_minutes_mean": -0.028735708735708746,
+     "extra_minutes_median_when_rerouted": -1.077589077589078
     },
     "1": {
-     "rerouted_share": 0.08,
-     "exposure_avoided": 0.02637671464000435,
-     "extra_minutes_mean": -0.006131576153315166,
-     "extra_minutes_median_when_rerouted": 0.21897893772893973
+     "rerouted_share": 0.02666666666666667,
+     "exposure_avoided": 0.003613550486415873,
+     "extra_minutes_mean": -0.028735708735708746,
+     "extra_minutes_median_when_rerouted": -1.077589077589078
     },
     "2": {
-     "rerouted_share": 0.16,
-     "exposure_avoided": 0.04023611892012491,
-     "extra_minutes_mean": 0.08945361780435751,
-     "extra_minutes_median_when_rerouted": 0.3229166666666661
+     "rerouted_share": 0.10666666666666667,
+     "exposure_avoided": 0.02691807597673257,
+     "extra_minutes_mean": 0.04203971611247143,
+     "extra_minutes_median_when_rerouted": 1.302573529411764
     },
     "4": {
-     "rerouted_share": 0.21333333333333335,
-     "exposure_avoided": 0.04695041640261288,
-     "extra_minutes_mean": 0.12470646082190648,
-     "extra_minutes_median_when_rerouted": 0.3500628456510775
+     "rerouted_share": 0.14666666666666667,
+     "exposure_avoided": 0.03721075899626103,
+     "extra_minutes_mean": 0.14808219977260206,
+     "extra_minutes_median_when_rerouted": 1.3134803921568619
     }
    }
   },
@@ -229,32 +229,32 @@
    "trips": 75,
    "disruptions": 15,
    "ignore_cut_share": 0.0,
-   "ignore_minutes_lost_mean": 0.04985546697311406,
+   "ignore_minutes_lost_mean": 0.1383291819291819,
    "no_metro_route_share": 0.0,
    "crowd_aversion": {
     "0.5": {
-     "rerouted_share": 0.02666666666666667,
-     "exposure_avoided": 0.011499555053469113,
-     "extra_minutes_mean": 0.006177684407096109,
-     "extra_minutes_median_when_rerouted": 0.2316631652661041
+     "rerouted_share": 0.013333333333333334,
+     "exposure_avoided": 0.006191468016833901,
+     "extra_minutes_mean": 0.0035238095238095467,
+     "extra_minutes_median_when_rerouted": 0.264285714285716
     },
     "1": {
-     "rerouted_share": 0.04,
-     "exposure_avoided": 0.015560903770970635,
-     "extra_minutes_mean": 0.006511017740429447,
-     "extra_minutes_median_when_rerouted": 0.2285714285714313
+     "rerouted_share": 0.013333333333333334,
+     "exposure_avoided": 0.006191468016833901,
+     "extra_minutes_mean": 0.0035238095238095467,
+     "extra_minutes_median_when_rerouted": 0.264285714285716
     },
     "2": {
      "rerouted_share": 0.04,
-     "exposure_avoided": 0.015560903770970635,
-     "extra_minutes_mean": 0.006511017740429447,
-     "extra_minutes_median_when_rerouted": 0.2285714285714313
+     "exposure_avoided": 0.008077000550766766,
+     "extra_minutes_mean": 0.014092810457516383,
+     "extra_minutes_median_when_rerouted": 0.264285714285716
     },
     "4": {
-     "rerouted_share": 0.08,
-     "exposure_avoided": 0.021929768368101343,
-     "extra_minutes_mean": 0.08688336527593504,
-     "extra_minutes_median_when_rerouted": 0.42571078431372555
+     "rerouted_share": 0.06666666666666667,
+     "exposure_avoided": 0.019425653558644673,
+     "extra_minutes_mean": 0.06577803634274225,
+     "extra_minutes_median_when_rerouted": 0.557380952380953
     }
    }
   }
