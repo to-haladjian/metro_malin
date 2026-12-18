@@ -1,6 +1,6 @@
 # Guide d'annotation des messages info trafic
 
-*Version 1.4. Toute modification des règles est notée dans le journal en fin de document.*
+*Version 1.5. Toute modification des règles est notée dans le journal en fin de document.*
 
 Ce guide fixe la façon d'annoter les messages info trafic PRIM. Les annotations servent à deux choses :
 
@@ -119,7 +119,7 @@ Cas limites :
 | Champ | Valeurs | Règle |
 |---|---|---|
 | `days` | `all`, `weekdays`, `weekend`, `unspecified` | Seulement si c'est écrit : « en semaine », « la semaine », « sauf samedi, dimanche » → `weekdays` ; « le week-end » → `weekend` ; « tous les jours » → `all`. Une simple plage « du lundi 14 au vendredi 18 » donne `unspecified`. |
-| `part_of_day` | `daytime`, `evening`, `night`, `unspecified` | « les soirées », « de soirée » → `evening` ; « la nuit » → `night` ; « en journée » → `daytime`. Indépendant des heures : on remplit les deux si les deux sont écrits. |
+| `part_of_day` | `daytime`, `evening`, `night`, `unspecified` | « les soirées », « de soirée » → `evening` ; « la nuit » → `night` ; « en journée » → `daytime` ; « toute la journée » → `unspecified` (toute la journée n'est pas une partie de la journée). Indépendant des heures : on remplit les deux si les deux sont écrits. |
 | `except_holidays` | booléen | Vrai pour « sauf fête », « sauf jours fériés ». |
 | `start`, `end` | heures | Issues des segments `START_TIME` et `END_TIME` (§4). |
 
@@ -127,7 +127,7 @@ Cas limites :
 
 ## 4. Segments de texte (labels)
 
-Chaque segment couvre **l'expression minimale** : pas de déterminant ni de préposition (« entre », « à », « vers »), ni de ponctuation finale.
+Chaque segment couvre **l'expression minimale** : pas de déterminant ni de préposition (« entre », « à », « vers »), ni de ponctuation finale. **Seule exception : `WHOLE_LINE` commence par « sur »** : [sur toute la ligne], [sur l'ensemble de la ligne], [sur le reste de la ligne]. Le nom de la ligne employé comme sujet (« la ligne T12 est retardée ») n'est pas un segment `WHOLE_LINE`.
 
 | Label | Ce qu'il couvre | Exemple (segment entre crochets) |
 |---|---|---|
@@ -137,7 +137,7 @@ Chaque segment couvre **l'expression minimale** : pas de déterminant ni de pré
 | `STATION` | station ou arrêt touché seul | l'arrêt n'est pas desservi à [République] |
 | `VIA` | précision « via » d'un tronçon | via [Évry - Courcouronnes] |
 | `DIRECTION` | sens concerné | vers [Château de Vincennes] ; en direction de [La Défense] |
-| `INCIDENT_AT` | lieu de l'incident (cause) | panne de signalisation à [Gare de l'Est] |
+| `INCIDENT_AT` | lieu précis de l'incident (cause) ; une zone vague (« dans le secteur de X ») ne s'annote pas | panne de signalisation à [Gare de l'Est] |
 | `BUS_FROM`, `BUS_TO` | bornes du bus de remplacement | bus de remplacement entre [Les Courtilles] et [Porte de Clichy] |
 | `START_DATE`, `END_DATE` | dates de début et de fin | du lundi [14] au vendredi [18 décembre] |
 | `EXCLUDED_DATE` | date exclue de la période | sauf le [14], [21/11] et le [22/11] |
@@ -375,3 +375,4 @@ Un seul impact `station` / `not_served` : « accès fermés » et « ne marquero
 | 2026-12-06 | 1.2 | Tirage du jeu de test équilibré par famille d'effet ; découpage gelé |
 | 2026-12-13 | 1.3 | Déroulement précisé : deux projets Label Studio (test sans suggestion, entraînement pré-annoté), conversion et évaluation outillées |
 | 2026-12-13 | 1.4 | Annexe A : l'effet n'est plus « obligatoire » dans Label Studio, qui l'exigeait sur tous les segments ; l'absence d'effet sur un ancrage est signalée à la conversion |
+| 2026-12-18 | 1.5 | Règles écrites explicitement : `WHOLE_LINE` commence par « sur », et la ligne employée comme sujet n'est pas un segment (§4) ; « dans le secteur de X » n'est pas un `INCIDENT_AT` (§4) ; « toute la journée » donne `part_of_day = unspecified` (§3.3). Référence de test : relecture de cohérence avec le guide, faite avec un assistant de programmation IA ; 27 corrections sur 20 messages (causes §3.2 et exemple 12, effet de l'exemple 11, « de X vers Y » selon la règle d'assemblage 5, une heure étiquetée comme date, une direction étiquetée comme lieu d'incident, deux bornes de `WHOLE_LINE`, un lieu d'incident manquant, un lieu d'incident « dans le secteur de » retiré, une partie de journée, deux effets posés hors ancrage). Les deux bornes de `WHOLE_LINE` avaient été repérées lors de la première évaluation ; les autres corrections découlent des règles du guide. Les mêmes règles ont été appliquées au jeu d'entraînement. Les exports d'origine sont conservés (`*_annotated.original.json`), ainsi que les résultats de la première évaluation |
