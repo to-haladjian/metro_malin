@@ -142,6 +142,7 @@ def test_route_rejects_bad_requests(client, body, status):
 def test_live_disruption_list(client):
     body = client.get("/disruptions").json()
     assert [(d["line"], d["effect"], d["scope"]) for d in body["disruptions"]] == [("A", "interrupted", "segment")]
+    assert body["disruptions"][0]["placed_by"] == "prim"  # its text names no station: structured fields
     assert body["not_placed"] == 1  # "Information" has no effect on service
     later = client.get("/disruptions", params={"at": "2026-12-09T08:00:00"}).json()
     assert later["disruptions"]  # no application period: applies whenever

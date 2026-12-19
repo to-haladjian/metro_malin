@@ -1,4 +1,8 @@
-"""What the API loads once at startup: graph, forecast, profiles, and the live disruption feed."""
+"""What the API loads once at startup: graph, forecast, profiles, and the live disruption feed.
+
+Live disruptions are placed from the text of their message when it can be read: the LLM extraction
+stored at collection time, else the rules, run here (`graph.text_disruptions`). When the text gives
+nothing that can be placed, the structured PRIM fields are used (`graph.prim_disruptions`)."""
 
 import json
 import logging
@@ -12,8 +16,12 @@ import pandas as pd
 
 from metro_malin.collect.prim import parse_datetime
 from metro_malin.config import MissingSettingError, optional_env
+from metro_malin.graph.disruptions import DisruptionMappingError
 from metro_malin.graph.prim_disruptions import PlacedDisruption, place, platform_index
 from metro_malin.graph.route import Network
+from metro_malin.graph.text_disruptions import LineLinkers, place_from_text
+from metro_malin.nlp.rules import extract
+from metro_malin.nlp.schema import Annotation
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +70,26 @@ class Resources:
     forecast_meta: dict = field(default_factory=dict)
     feed: LiveFeed | None = None
     lines: pd.DataFrame | None = None  # line, color, text_color
+    linkers: LineLinkers | None = field(default=None, repr=False)
+
+    def place_record(self, record: dict) -> list[PlacedDisruption]:
+        """Placed from the text (stored LLM extraction, else the rules), else from the structured
+        fields. Raises DisruptionMappingError when neither works."""
+        stored = record.get("extraction")
+        if stored is not None:
+            annotation, method = Annotation.model_validate(stored["annotation"]), stored["method"]
+        elif record.get("message"):
+            annotation, method = extract(record["message"]), "rules"
+        else:
+            annotation = None
+        if annotation is not None:
+            if self.linkers is None:
+                self.linkers = LineLinkers(self.stations)
+            try:
+                return place_from_text(record, annotation, self.linkers, self.network.graph, method)
+            except DisruptionMappingError:
+                pass
+        return place(record, self.platforms, self.network.graph)
 
     def live_disruptions(self, now: datetime, at: datetime) -> tuple[list[PlacedDisruption], int]:
         """(placed disruptions applying at `at`, number that could not be placed)."""
@@ -72,7 +100,7 @@ class Resources:
             if not applies_at(record, at):
                 continue
             try:
-                placed += place(record, self.platforms, self.network.graph)
+                placed += self.place_record(record)
             except ValueError:
                 failed += 1
         return placed, failed
@@ -86,7 +114,7 @@ def database_source() -> RecordSource | None:
     from metro_malin.collect.store import disruption_records, make_engine
 
     engine = make_engine(url)
-    return lambda since: disruption_records(engine, seen_since=since, mode="Metro")
+    return lambda since: disruption_records(engine, seen_since=since, mode="Metro", with_extractions=True)
 
 
 def load_resources(processed_dir: Path | None = None) -> Resources:

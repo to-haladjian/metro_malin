@@ -3,7 +3,7 @@
 PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle docker-build docker-run annotation-corpus preannotate eval-nlp
+.PHONY: help setup lint test test-cov check-sources collect capture-sample data data-refresh notebooks graph eval-forecast forecast replay mlflow-ui api eval-agent eval-agent-resume app bundle docker-build docker-run annotation-corpus preannotate eval-nlp extract-messages
 
 help:  ## List the targets
 	@grep -E '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | \
@@ -98,3 +98,6 @@ preannotate:  ## LLM suggestions for the training tasks, to correct in Label Stu
 
 eval-nlp:  ## Compare rules and LLM extraction on the hand-annotated test set (Label Studio export)
 	$(PY) -m metro_malin.nlp.evaluate
+
+extract-messages:  ## LLM extraction of the metro messages seen in the last 24 h, stored for routing (budget 60)
+	$(PY) scripts/extract_messages.py --since-hours 24 --budget 60

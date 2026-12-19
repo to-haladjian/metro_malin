@@ -43,7 +43,8 @@ make eval-agent      # évaluation de l'assistant sur 42 questions (GEMINI_API_K
 make notebooks       # ré-exécute les notebooks
 make annotation-corpus  # tire le corpus d'annotation des messages collectés (une seule fois : test gelé)
 make preannotate     # suggestions du LLM pour le jeu d'entraînement (jamais le test)
-make eval-nlp        # compare règles et LLM sur le jeu de test annoté à la main
+make eval-nlp        # compare règles, CamemBERT et LLM sur le jeu de test annoté à la main
+make extract-messages  # extraction par le LLM des messages du métro des dernières 24 h (GEMINI_API_KEY)
 make help            # toutes les cibles
 ```
 
@@ -76,7 +77,7 @@ L'open data ne publie aucun historique des perturbations. Le collecteur le const
 3. `cp .env.example .env` et renseigner `PRIM_API_KEY` et `DATABASE_URL`. Remplacer `[YOUR-PASSWORD]` par le mot de passe **sans les crochets**. Les caractères spéciaux du mot de passe sont encodés automatiquement. Ne jamais versionner `.env`.
 4. `make capture-sample` : enregistre une vraie réponse réduite dans `tests/fixtures/disruptions_real.json` et affiche sa structure. Le test `test_real_capture_is_parsed_and_linked` s'active automatiquement.
 5. `make collect` deux fois : la table `disruptions` ne doit pas contenir de doublons, et `collector_runs` doit compter 2 lignes.
-6. **GitHub** : créer le dépôt, puis ajouter les secrets `PRIM_API_KEY` et `DATABASE_URL`. Pour ce dernier, utiliser l'URI **Transaction pooler** (port 6543) : les runners GitHub sont en IPv4 et la connexion directe Supabase est en IPv6. Pousser, puis lancer *Actions → Collecte info trafic → Run workflow*.
+6. **GitHub** : créer le dépôt, puis ajouter les secrets `PRIM_API_KEY` et `DATABASE_URL`. Ajouter aussi `GEMINI_API_KEY` (facultatif) : le job d'extraction lit alors chaque nouveau message du métro avec le LLM ; sans elle, les messages sont lus par les règles. Pour `DATABASE_URL`, utiliser l'URI **Transaction pooler** (port 6543) : les runners GitHub sont en IPv4 et la connexion directe Supabase est en IPv6. Pousser, puis lancer *Actions → Collecte info trafic → Run workflow*.
 
 ## Structure
 
@@ -104,6 +105,7 @@ src/metro_malin/
     preannotate.py     `make preannotate` : suggestions pour le jeu d'entraînement
     camembert.py       approche CamemBERT : étiquettes BIO, classifieurs de l'effet et des choix
     evaluate.py        `make eval-nlp` : F1 par segment et par impact, choix, IC bootstrap
+    live.py            extraction par le LLM des messages collectés, une fois par texte, stockée pour l'itinéraire
   ui/
     state.py           tables chargées une fois, horloge, assistant, secrets Streamlit
     components.py      sélecteurs de station, couleurs des lignes, échelle d'affluence, carte d'itinéraire
@@ -115,7 +117,7 @@ Dockerfile             image de l'API (tables de data/serving/), construite et t
   tracking.py          suivi MLflow local (SQLite), désactivable
   collect/
     prim.py            client PRIM (réessais, délai d'attente) + normalisation
-    store.py           tables disruptions / collector_runs, upsert idempotent
+    store.py           tables disruptions / collector_runs / message_extractions, upsert idempotent
     run.py             une exécution complète, tracée même en cas d'échec
   data/
     sources.py         téléchargements (une fois, écriture atomique)
@@ -130,6 +132,7 @@ Dockerfile             image de l'API (tables de data/serving/), construite et t
     disruptions.py     perturbation d'une ligne -> tronçons coupés, arrêts non desservis, ralentissements
     route.py           k meilleurs itinéraires : temps, attente, correspondances, λ x affluence
     prim_disruptions.py  perturbation PRIM collectée -> partie du graphe (quais, libellé court)
+    text_disruptions.py  la même, placée depuis le texte du message (impacts extraits, noms -> stations de la ligne)
     replay.py          `make replay` : rejeu des perturbations, IC bootstrap par perturbation
   forecast/
     features.py        niveau de référence (même période l'an dernier), calendrier, croissance, grèves

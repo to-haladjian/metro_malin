@@ -1,12 +1,15 @@
 """Storage of collected disruptions (Supabase PostgreSQL in production, SQLite in tests).
 
-Two tables:
+Three tables:
 - `disruptions`: one row per PRIM disruption. An upsert on `id` makes collection
   idempotent: re-running the same collection duplicates nothing, it refreshes the content,
   `last_seen_at` and `times_seen`. `first_seen_at` is never overwritten.
 - `collector_runs`: one row per run (success or failure), to monitor collector health.
+- `message_extractions`: what the LLM extracted from a message text (`nlp.schema.Annotation`),
+  keyed by a hash of the text. A text is extracted once, however many disruptions reuse it.
 """
 
+import hashlib
 import re
 from collections.abc import Iterable
 from datetime import datetime, timezone
@@ -58,6 +61,21 @@ class CollectorRun(Base):
     n_new: Mapped[int] = mapped_column(Integer, default=0)
     duration_ms: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class MessageExtraction(Base):
+    __tablename__ = "message_extractions"
+
+    message_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    method: Mapped[str] = mapped_column(String(16))
+    model: Mapped[str | None] = mapped_column(String(128))
+    annotation: Mapped[dict] = mapped_column(JSON)
+    extracted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+def message_key(message: str | None) -> str:
+    """Key of a message text: the same text published under several disruptions is extracted once."""
+    return hashlib.sha256((message or "").strip().encode("utf-8")).hexdigest()
 
 
 # scheme://user:password@host:port/db -- the password may itself contain '@', ':' or '#',
@@ -154,9 +172,11 @@ def _aware(value: datetime | None) -> datetime | None:
     return value.replace(tzinfo=timezone.utc) if value is not None and value.tzinfo is None else value
 
 
-def disruption_records(engine: Engine, *, seen_since: datetime | None = None, mode: str | None = None) -> list[dict]:
+def disruption_records(engine: Engine, *, seen_since: datetime | None = None, mode: str | None = None,
+                       with_extractions: bool = False) -> list[dict]:
     """Collected disruptions as plain dicts, optionally only those seen since a time (still
-    published) and those touching a mode ("Metro")."""
+    published) and those touching a mode ("Metro"). With `with_extractions`, a record whose text
+    has been extracted carries it under "extraction" ({"annotation": ..., "method": ...})."""
     query = select(Disruption)
     if seen_since is not None:
         query = query.where(Disruption.last_seen_at >= seen_since)
@@ -168,5 +188,30 @@ def disruption_records(engine: Engine, *, seen_since: datetime | None = None, mo
         record["first_seen_at"], record["last_seen_at"] = _aware(row.first_seen_at), _aware(row.last_seen_at)
         if mode is None or any(line.get("mode") == mode for line in record["impacted_lines"] or []):
             records.append(record)
+    if with_extractions and records:
+        stored = extractions(engine, [message_key(record["message"]) for record in records])
+        for record in records:
+            found = stored.get(message_key(record["message"]))
+            if found is not None:
+                record["extraction"] = found
     return records
+
+
+def extractions(engine: Engine, keys: Iterable[str]) -> dict[str, dict]:
+    """Stored extractions of these message keys: key -> {"annotation", "method", "model"}."""
+    keys = sorted(set(keys))
+    found: dict[str, dict] = {}
+    with Session(engine) as session:
+        for start in range(0, len(keys), UPSERT_CHUNK):
+            chunk = keys[start:start + UPSERT_CHUNK]
+            for row in session.scalars(select(MessageExtraction).where(MessageExtraction.message_key.in_(chunk))):
+                found[row.message_key] = {"annotation": row.annotation, "method": row.method, "model": row.model}
+    return found
+
+
+def save_extraction(session: Session, message: str, annotation: dict, *, method: str, model: str | None,
+                    at: datetime) -> None:
+    """Store (or replace) what was extracted from a message text."""
+    session.merge(MessageExtraction(message_key=message_key(message), method=method, model=model,
+                                    annotation=annotation, extracted_at=at))
 
