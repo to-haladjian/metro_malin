@@ -155,38 +155,38 @@
    "messages": 60,
    "failed": 0,
    "latency_ms": {
-    "median": 0.12373350000416394,
-    "p95": 0.4303309012357203
+    "median": 0.12277500172785949,
+    "p95": 0.35500209978636105
    }
   },
   "llm": {
    "spans": {
-    "precision": 0.9069767441860465,
+    "precision": 0.8863636363636364,
     "recall": 0.8914285714285715,
-    "f1": 0.899135446685879,
+    "f1": 0.888888888888889,
     "gold": 175,
-    "predicted": 172
+    "predicted": 176
    },
    "impacts": {
-    "precision": 0.9466666666666667,
+    "precision": 0.9342105263157895,
     "recall": 1.0,
-    "f1": 0.9726027397260273,
+    "f1": 0.9659863945578232,
     "gold": 71,
-    "predicted": 75
+    "predicted": 76
    },
    "placement": {
-    "precision": 0.9466666666666667,
+    "precision": 0.9342105263157895,
     "recall": 1.0,
-    "f1": 0.9726027397260273,
+    "f1": 0.9659863945578232,
     "gold": 71,
-    "predicted": 75
+    "predicted": 76
    },
    "flags": {
-    "precision": 0.8333333333333334,
+    "precision": 0.7142857142857143,
     "recall": 0.625,
-    "f1": 0.7142857142857143,
+    "f1": 0.6666666666666666,
     "gold": 8,
-    "predicted": 6
+    "predicted": 7
    },
    "per_label": {
     "BUS_FROM": {
@@ -212,10 +212,10 @@
     },
     "END_DATE": {
      "precision": 1.0,
-     "recall": 0.6666666666666666,
-     "f1": 0.8,
+     "recall": 0.7777777777777778,
+     "f1": 0.8750000000000001,
      "gold": 9,
-     "predicted": 6
+     "predicted": 7
     },
     "END_TIME": {
      "precision": 1.0,
@@ -232,11 +232,11 @@
      "predicted": 31
     },
     "INCIDENT_AT": {
-     "precision": 0.8928571428571429,
-     "recall": 0.8928571428571429,
-     "f1": 0.8928571428571429,
+     "precision": 0.9310344827586207,
+     "recall": 0.9642857142857143,
+     "f1": 0.9473684210526316,
      "gold": 28,
-     "predicted": 28
+     "predicted": 29
     },
     "RESUMPTION": {
      "precision": 1.0,
@@ -247,10 +247,10 @@
     },
     "START_DATE": {
      "precision": 1.0,
-     "recall": 0.8,
-     "f1": 0.888888888888889,
+     "recall": 0.9,
+     "f1": 0.9473684210526316,
      "gold": 10,
-     "predicted": 8
+     "predicted": 9
     },
     "START_TIME": {
      "precision": 1.0,
@@ -260,11 +260,11 @@
      "predicted": 8
     },
     "STATION": {
-     "precision": 0.9130434782608695,
+     "precision": 0.875,
      "recall": 1.0,
-     "f1": 0.9545454545454545,
+     "f1": 0.9333333333333333,
      "gold": 21,
-     "predicted": 23
+     "predicted": 24
     },
     "TO": {
      "precision": 0.967741935483871,
@@ -281,39 +281,196 @@
      "predicted": 2
     },
     "WHOLE_LINE": {
-     "precision": 0.5714285714285714,
-     "recall": 0.6,
-     "f1": 0.5853658536585366,
+     "precision": 0.38095238095238093,
+     "recall": 0.4,
+     "f1": 0.3902439024390244,
      "gold": 20,
      "predicted": 21
     }
    },
-   "cause_accuracy": 0.95,
+   "cause_accuracy": 0.9666666666666667,
    "days_accuracy": 0.9833333333333333,
    "part_of_day_accuracy": 0.9166666666666666,
    "ci95": {
     "spans_f1": [
-     0.8453022230991845,
-     0.9427833828378788
+     0.8337910798122066,
+     0.9329982817869416
     ],
     "impacts_f1": [
-     0.9352471269737457,
-     1.0
+     0.9243697478991597,
+     0.9942857142857142
     ],
     "placement_f1": [
-     0.9352471269737457,
-     1.0
+     0.9243697478991597,
+     0.9942857142857142
     ],
     "cause_accuracy": [
-     0.8833333333333333,
+     0.9166666666666666,
      1.0
     ]
    },
    "messages": 60,
    "failed": 0,
    "latency_ms": {
-    "median": 4199.59568899867,
-    "p95": 5363.1916928994515
+    "median": 4273.024036501738,
+    "p95": 7382.425228849749
+   }
+  },
+  "camembert": {
+   "spans": {
+    "precision": 0.8134715025906736,
+    "recall": 0.8971428571428571,
+    "f1": 0.8532608695652175,
+    "gold": 175,
+    "predicted": 193
+   },
+   "impacts": {
+    "precision": 0.8472222222222222,
+    "recall": 0.8591549295774648,
+    "f1": 0.8531468531468532,
+    "gold": 71,
+    "predicted": 72
+   },
+   "placement": {
+    "precision": 0.8888888888888888,
+    "recall": 0.9014084507042254,
+    "f1": 0.8951048951048951,
+    "gold": 71,
+    "predicted": 72
+   },
+   "flags": {
+    "precision": 0.5,
+    "recall": 0.25,
+    "f1": 0.3333333333333333,
+    "gold": 8,
+    "predicted": 4
+   },
+   "per_label": {
+    "BUS_FROM": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "gold": 1,
+     "predicted": 0
+    },
+    "BUS_TO": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "gold": 1,
+     "predicted": 0
+    },
+    "DIRECTION": {
+     "precision": 0.3125,
+     "recall": 1.0,
+     "f1": 0.47619047619047616,
+     "gold": 5,
+     "predicted": 16
+    },
+    "END_DATE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "gold": 9,
+     "predicted": 9
+    },
+    "END_TIME": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "gold": 7,
+     "predicted": 7
+    },
+    "FROM": {
+     "precision": 0.8823529411764706,
+     "recall": 1.0,
+     "f1": 0.9375,
+     "gold": 30,
+     "predicted": 34
+    },
+    "INCIDENT_AT": {
+     "precision": 0.7058823529411765,
+     "recall": 0.8571428571428571,
+     "f1": 0.7741935483870968,
+     "gold": 28,
+     "predicted": 34
+    },
+    "RESUMPTION": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "gold": 3,
+     "predicted": 3
+    },
+    "START_DATE": {
+     "precision": 1.0,
+     "recall": 0.9,
+     "f1": 0.9473684210526316,
+     "gold": 10,
+     "predicted": 9
+    },
+    "START_TIME": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "gold": 8,
+     "predicted": 8
+    },
+    "STATION": {
+     "precision": 0.8333333333333334,
+     "recall": 0.7142857142857143,
+     "f1": 0.7692307692307692,
+     "gold": 21,
+     "predicted": 18
+    },
+    "TO": {
+     "precision": 0.90625,
+     "recall": 0.9666666666666667,
+     "f1": 0.9354838709677419,
+     "gold": 30,
+     "predicted": 32
+    },
+    "VIA": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "gold": 2,
+     "predicted": 1
+    },
+    "WHOLE_LINE": {
+     "precision": 0.8181818181818182,
+     "recall": 0.9,
+     "f1": 0.8571428571428572,
+     "gold": 20,
+     "predicted": 22
+    }
+   },
+   "cause_accuracy": 0.6666666666666666,
+   "days_accuracy": 0.95,
+   "part_of_day_accuracy": 0.95,
+   "ci95": {
+    "spans_f1": [
+     0.7830572808833678,
+     0.9166833333333331
+    ],
+    "impacts_f1": [
+     0.7659491356382979,
+     0.9290622655663915
+    ],
+    "placement_f1": [
+     0.8208859548411788,
+     0.9571459096459095
+    ],
+    "cause_accuracy": [
+     0.55,
+     0.7833333333333333
+    ]
+   },
+   "messages": 60,
+   "failed": 0,
+   "latency_ms": {
+    "median": 0.0008160004654200748,
+    "p95": 0.0035504021070664545
    }
   }
  }
