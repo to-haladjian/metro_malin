@@ -5,8 +5,6 @@
 > Source unique du rapport, convertie vers le modèle Word en fin de projet :
 > `pandoc rapport.md -o rapport.docx --reference-doc="../../../Template+de+rapport+de+conduite+de+projet (1).docx"`.
 > **Cadre du projet.** Le commanditaire, ses parties prenantes et leurs besoins sont **fictifs**, et **aucun entretien n'a été mené**. Les besoins sont des hypothèses, tirées de l'analyse documentaire des sources et du fonctionnement des calculateurs d'itinéraire, et de l'analyse des données. Les données, les modèles et leurs résultats sont, eux, réels.
->
-> Toutes les sections sont rédigées. La comparaison des approches de compréhension des messages (§3.2) sera complétée après l'annotation du jeu de test.
 
 ---
 
@@ -136,7 +134,7 @@ Les besoins B1 à B7 (§1.2) ont été évalués selon quatre critères, notés 
 | B3 Arbitrage temps / affluence | 3 | 2 (dépend de B2) | 3 (rejeu, courbe selon λ) | 1 | **Prioritaire, réalisé** |
 | B2 Prévision d'affluence | 3 | 3 (validations 2019, 2022 → 2026) | 3 (validation chronologique) | 3 | **Prioritaire, réalisé** |
 | B4 Explication en langage naturel | 2 | 3 (les outils du projet) | 2 (évaluation déterministe sur 42 cas) | 2 | **Réalisé** |
-| Compréhension du texte des messages | 2 | 2 (corpus collecté, à annoter) | 3 (jeu de test annoté à la main) | 3 | **En cours** : guide et corpus prêts |
+| Compréhension du texte des messages | 2 | 2 (corpus collecté, 200 messages annotés) | 3 (jeu de test annoté à la main) | 3 | **Réalisé** : trois approches comparées ; branchement sur le graphe à venir |
 | B5 Questions sur l'historique | 1 | 3 | 2 | 1 | Reporté |
 | B6 Accessibilité (PMR), B7 RER et bus | 2 | 1 (données à étudier) | 2 | 3 | Hors périmètre de cette version |
 
@@ -172,7 +170,48 @@ Le modèle l'emporte nettement sur la validation, et partout sur les jours parti
 | Fournisseur Mistral (prévu) | Son mode gratuit n'inclut plus l'API (HTTP 402, code 2314) : abandonné |
 | **Fournisseur Gemini, offre gratuite** (retenu) | 15 requêtes par minute et 500 par jour. Sur 42 cas : **95,2 % de réponses conformes** [IC 95 % : 88,1–100 %], aucun refus à tort |
 
-**Pour la compréhension des messages (en cours)**, trois approches seront comparées sur un jeu de test annoté à la main : règles, CamemBERT affiné et extraction par LLM. Les critères sont le F1 par champ, l'exactitude du rattachement aux stations, la part de perturbations placées sur les bonnes arêtes du graphe, puis la latence et le coût. Le guide d'annotation et le corpus sont prêts (`docs/annotation_guide.md`). Le placement actuel par champs structurés PRIM servira de référence en aval.
+**Pour la compréhension des messages**
+
+Les champs structurés de PRIM donnent la ligne et parfois des arrêts, mais pas le tronçon touché, la période, la cause ni le bus de remplacement : ces informations ne sont que dans le texte. Trois approches extraient du message les mêmes éléments : segments (tronçon, station, sens, lieu de l'incident, dates, heures), effet de chaque impact, cause, jours, partie de la journée et indicateurs.
+
+| Approche | Principe | Données d'apprentissage | Coût et dépendance |
+|---|---|---|---|
+| A. Règles | Expressions régulières sur les formulations relevées dans le corpus | Aucune | Aucun ; instantané, déterministe |
+| B. CamemBERT affiné | Étiquetage BIO des segments par `almanach/camembert-base` ; effet et choix par TF-IDF et régression logistique | 140 messages annotés (suggestions du LLM corrigées à la main) | Entraînement de 2 min sur GPU gratuit (Colab) ; modèle de 440 Mo à héberger |
+| C. LLM (Gemini, offre gratuite) | Extraction en sortie typée, consignes tirées du guide d'annotation | Aucune | Une requête par message ; quota de 500 requêtes par jour |
+
+**Protocole.**
+- **Jeu de test** : 60 messages, tirés pour couvrir toutes les familles d'effet, et annotés **à la main uniquement**, sans suggestion. Le découpage se fait par gabarit de message : aucun gabarit n'est à la fois en entraînement et en test.
+- **Mesures** :
+  - F1 des segments (même étiquette et même texte, après normalisation) ;
+  - F1 des **impacts** reconstitués : effet, portée et stations, soit ce que le graphe utilise. Le « placement » est le même F1 sans l'effet ;
+  - exactitude de la cause, des jours et de la partie de la journée ; F1 des indicateurs ;
+  - intervalles de confiance à 95 % par bootstrap sur les messages, larges avec 60 messages.
+- **Commande** : `make eval-nlp`, une exécution MLflow par évaluation.
+
+| Mesure (60 messages) | A. Règles | B. CamemBERT | C. LLM |
+|---|---|---|---|
+| F1 des segments | 0,77 [0,69–0,85] | 0,85 [0,78–0,92] | **0,89** [0,83–0,93] |
+| F1 des impacts | 0,78 [0,68–0,87] | 0,85 [0,77–0,93] | **0,97** [0,92–0,99] |
+| F1 du placement (sans l'effet) | 0,79 | 0,90 | **0,97** |
+| Exactitude de la cause | 0,82 [0,72–0,92] | 0,67 [0,55–0,78] | **0,97** [0,92–1,00] |
+| Jours / partie de la journée | 0,97 / **0,98** | 0,95 / 0,95 | **0,98** / 0,92 |
+| F1 des indicateurs (bus de remplacement, affluence…) | **1,00** | 0,33 | 0,67 |
+| Latence par message | < 1 ms | non mesurée (inférence dans le notebook) | 4,3 s (médiane), 7,4 s (p95) |
+
+**Lecture des résultats.**
+- **Le LLM est nettement le plus juste sur ce qui sert au graphe** : 0,97 de F1 sur les impacts, contre 0,85 et 0,78, avec des intervalles qui ne se recouvrent pas avec ceux des règles. Il est stable d'une exécution à l'autre : trois exécutions sur la même référence donnent 0,97 à 0,98 sur les impacts.
+- **Les erreurs restantes du LLM portent surtout sur les bornes de texte.** Il omet souvent le « sur » de « sur toute la ligne » (F1 de 0,39 sur ce segment), ce qui ne change rien à l'impact reconstitué. Il manque aussi certains indicateurs.
+- **CamemBERT apprend bien les segments avec seulement 140 exemples** : 0,94 sur les bornes de tronçon, 1,00 sur les dates et heures de fin. Mais ses classifieurs de cause et d'indicateurs, entraînés sur si peu de messages, sont faibles (cause : 0,67).
+- **Les règles sont parfaites sur les indicateurs et sur « toute la ligne »**, des formulations très figées. Elles échouent dès que la phrase varie : lieu de l'incident (0,63), station seule (0,67), sens (0,57).
+- Aucune approche ne retrouve les bornes du bus de remplacement, présentes dans un seul message de test.
+
+**Choix retenu : le LLM pour l'extraction, les règles en secours.** Chaque message n'est extrait qu'une fois, à sa première collecte : la latence de 4 s ne gêne donc pas, et le quota suffit tant que les nouveaux messages distincts restent sous 500 par jour. Les règles prennent le relais quand le quota est épuisé ou le service indisponible : elles n'ont aucune dépendance et restent sûres sur les formulations figées. CamemBERT n'est pas retenu à ce stade. Il deviendrait intéressant avec davantage de messages annotés, pour se passer d'un service externe.
+
+**Limites.**
+- Le jeu de test est petit (60 messages) : les écarts entre approches proches doivent se lire avec les intervalles.
+- La référence a été corrigée après une première évaluation. Une relecture de cohérence avec le guide d'annotation a relevé 27 erreurs avérées sur 20 messages : causes, bornes, « de X vers Y » lu comme un sens… Ces corrections sont tracées dans le journal du guide, et les résultats de la première évaluation sont conservés (`reports/nlp_evaluation_before_corrections.json`). Les trois approches y gagnaient : impacts 0,73 → 0,78 pour les règles, 0,87 → 0,97 pour le LLM, dont le prompt avait aussi reçu les règles précisées du guide.
+- Le rattachement des noms aux identifiants de station du GTFS, et donc aux arêtes exactes du graphe, n'est pas encore mesuré : les stations sont comparées par nom normalisé.
 
 ### 3.3 Architecture cible
 
@@ -216,6 +255,8 @@ flowchart LR
 | **Volatilité des offres gratuites** | Mistral a retiré l'API de son mode gratuit | Fournisseur LLM paramétrable ; Gemini en place |
 | **Non-déterminisme du LLM** | Le modèle a inventé une station de départ malgré une consigne explicite | Garde-fou déterministe dans l'outil d'itinéraire ; évaluation répétée avec intervalles |
 | **Erreurs silencieuses** | Des marches du GTFS remplaçaient des trajets en train, et les lignes étaient coupées en morceaux | Contrôle de connexité de chaque ligne ajouté à la construction du graphe |
+| **Apprentissage raté sans erreur** | Le premier affinage de CamemBERT a tourné sans erreur, mais sa perte stagnait au-dessus de celle d'un modèle qui ne prédit que la fréquence des étiquettes : il étiquetait toute station comme fin de tronçon | Taux d'apprentissage propre à la couche de classification ; contrôle d'apprentissage dans le notebook avant toute prédiction |
+| **Qualité de la référence d'évaluation** | Des erreurs d'annotation pénalisaient à tort les approches | Relecture de cohérence avec le guide, corrections tracées, résultats avant et après conservés |
 
 ## 4. Appui stratégique et méthodologique
 
@@ -228,8 +269,8 @@ flowchart LR
 | Compréhension du métier | Commanditaire, parties prenantes, besoins priorisés (§1) ; audit de l'existant (§2) |
 | Compréhension des données | Vérification des sources ; analyse exploratoire (tendance, grèves, JO, hétérogénéité, fermetures) |
 | Préparation | Pipeline `make data` reproductible ; contrôles qualité bloquants ; graphe GTFS contrôlé |
-| Modélisation | LightGBM quantile ; graphe multicritère ; agent à outils |
-| Évaluation | Validation chronologique avec références naïves ; rejeu de perturbations réelles ; 42 cas déterministes ; intervalles bootstrap |
+| Modélisation | LightGBM quantile ; graphe multicritère ; agent à outils ; extraction des messages (règles, CamemBERT, LLM) |
+| Évaluation | Validation chronologique avec références naïves ; rejeu de perturbations réelles ; 42 cas déterministes ; 60 messages annotés à la main ; intervalles bootstrap |
 | Déploiement | API et image Docker publiée par la CI ; interface Streamlit ; tables de service versionnées |
 
 **Feuille de route et jalons.**
@@ -241,14 +282,15 @@ flowchart LR
 | J3 Modèles | Graphe et itinéraires, prévision, rejeu, suivi MLflow | 06/12/2026 | ✅ |
 | J4 Exposition | API, assistant évalué | 06/12/2026 | ✅ |
 | J5 Mise à disposition | Interface, tables de service, image Docker publiée | 07/12/2026 | ✅ |
-| J6 Compréhension des messages | Annotation (60 cas de test, 140 d'entraînement), comparaison de trois approches, intégration | à planifier | ⏳ annotation en cours |
+| J6 Compréhension des messages | Annotation (60 cas de test, 140 d'entraînement), comparaison de trois approches | 19/12/2026 | ✅ |
+| J6 bis Intégration | Extraction branchée sur le graphe, règles en secours | à planifier | ⏳ |
 | J7 Restitution | Rapport, carte mentale, démonstration | soutenance | ⏳ |
 
 **Responsabilités.**
 - **Data scientist (moi)** : conception, réalisation, évaluation et documentation.
 - **Product owner (fictif)** : arbitrage du périmètre aux jalons.
 - **Mentor** : validation du sujet et revue de la démarche.
-- **Annotateur** : moi aussi, avec une règle stricte. Le jeu de test est annoté à la main uniquement, et l'annotation est relue une semaine plus tard pour mesurer l'accord avec soi-même.
+- **Annotateur** : moi aussi, avec une règle stricte. Le jeu de test est annoté à la main uniquement, sans suggestion. Il a ensuite été relu pour sa cohérence avec le guide d'annotation, avec un assistant de programmation IA ; chaque correction est tracée dans le journal du guide. Le jeu d'entraînement part de suggestions du LLM, toutes vérifiées et corrigées à la main.
 
 ### 4.2 Aide à la prise de décision
 
@@ -337,12 +379,12 @@ Hypothèse de coût du LLM, mesurée sur l'évaluation : environ 4 600 jetons en
   - Chaque prévision de production, chaque rejeu et chaque évaluation de l'assistant sont tracés aussi.
   - Les exécutions portent le commit git et l'indication de modifications non commitées.
 - **Reproductibilité** :
-  - chaque étape est une commande (`make data`, `make graph`, `make eval-forecast`, `make forecast`, `make replay`, `make eval-agent`, `make bundle`) ;
+  - chaque étape est une commande (`make data`, `make graph`, `make eval-forecast`, `make forecast`, `make replay`, `make eval-agent`, `make eval-nlp`, `make bundle`) ;
   - les jeux de test (découpage du corpus d'annotation, cas de l'assistant) sont gelés et versionnés.
 - **Gestion du code et collaboration** :
   - une branche par fonctionnalité, revue par pull request avant fusion ;
   - des messages de commit normalisés : type, raison, fichiers, validation effectuée.
-- **Qualité** : intégration continue sur GitHub Actions à chaque pull request et fusion. Elle exécute le contrôle de style, 244 tests, et bloque si la couverture tombe sous 85 % (93 % actuellement). Elle construit aussi l'image Docker et la soumet à un test de fumée.
+- **Qualité** : intégration continue sur GitHub Actions à chaque pull request et fusion. Elle exécute le contrôle de style, 310 tests, et bloque si la couverture tombe sous 85 % (94 % actuellement). Elle construit aussi l'image Docker et la soumet à un test de fumée.
 - **Exploitation** :
   - collecte planifiée et tracée (`collector_runs`) ;
   - alerte par issue GitHub ;
@@ -362,10 +404,12 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 | Graphe (station, ligne) avec perturbations placées sur le tronçon exact | Éviter les impasses sans fermer des lignes entières | 40 % d'itinéraires habituels coupés, tous évités |
 | Assistant à outils et sortie typée, garde-fou déterministe | Chiffres traçables ; le modèle inventait un départ | 95,2 % de réponses conformes, aucun refus à tort |
 | Gemini plutôt que Mistral | L'offre gratuite de Mistral n'inclut plus l'API | Erreur 402 documentée |
+| Extraction des messages par LLM, règles en secours | Le plus juste sur les impacts ; chaque message n'est extrait qu'une fois | F1 des impacts : 0,97 contre 0,85 (CamemBERT) et 0,78 (règles), sur 60 messages annotés à la main |
 | Services partagés et tables de service versionnées | Mêmes chiffres partout ; déploiement indépendant du pipeline | Image publiée par la CI ; interface sur 1,4 Mo de données |
 
 **Perspectives d'évolution.**
-- Terminer la comparaison règles / CamemBERT / LLM pour la compréhension des messages, et brancher l'extraction sur le graphe : période, plages horaires, bus de remplacement.
+- Brancher l'extraction des messages sur le graphe (période, plages horaires, bus de remplacement), et mesurer le rattachement des noms extraits aux stations du GTFS.
+- Annoter davantage de messages pour renforcer CamemBERT, qui supprimerait la dépendance à un service externe.
 - Calibrer les effets des perturbations et prévoir leur durée à partir de l'historique collecté.
 - Étendre le graphe au RER et au tramway, puis traiter l'accessibilité.
 - Modéliser le report de foule vers les lignes de rechange.
@@ -373,7 +417,7 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 **Prochaines étapes recommandées.**
 1. En situation réelle, valider les besoins par 3 à 5 entretiens usagers (grille en annexe), en particulier l'intérêt de l'arbitrage temps / affluence, et fixer une cible de satisfaction.
 2. Ouvrir un pilote restreint sur l'interface déployée, avec suivi des quotas et des retours.
-3. Finaliser l'annotation et la comparaison des approches de compréhension des messages.
+3. Brancher l'extraction des messages sur le graphe, avec les règles en secours.
 4. Préparer le passage à une offre LLM payante sans réutilisation des données avant toute ouverture au public.
 
 ## 7. Annexes
@@ -388,8 +432,9 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
   - `docs/agent.md` : assistant, garde-fous, évaluation ;
   - `docs/annotation_guide.md` : guide d'annotation des messages ;
   - `docs/deployment.md` : déploiement.
-- **Rapports d'évaluation** : `reports/forecast_evaluation.json`, `reports/route_replay.json`, `reports/agent_evaluation.json`
+- **Rapports d'évaluation** : `reports/forecast_evaluation.json`, `reports/route_replay.json`, `reports/agent_evaluation.json`, `reports/nlp_evaluation.json` (et `reports/nlp_evaluation_before_corrections.json`)
 - **Analyse exploratoire** : `notebooks/ridership_exploration.ipynb`
+- **Affinage de CamemBERT** : `notebooks/camembert_extraction.ipynb` (GPU gratuit Colab ou Kaggle)
 - **Grille d'entretien proposée** (non utilisée, le projet étant fictif) :
   1. Quel est votre trajet habituel en métro, et à quelle heure ?
   2. Que faites-vous quand votre ligne est perturbée ?
