@@ -68,6 +68,8 @@ class PlacedDisruptionOut(BaseModel):
     cause: str | None = None
     title: str | None = None
     message: str | None = None
+    placed_by: str | None = Field(
+        None, description='how it was placed: "llm" or "rules" (read from the text), "prim" (structured fields)')
 
 
 class LiveDisruptions(BaseModel):

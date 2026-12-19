@@ -10,9 +10,14 @@ name: Collect traffic info
 # mostly at the busy minutes (:00, :15, :30, :45), hence the offset minutes below. It also
 # disables scheduled workflows on a public repo after 60 days without activity.
 #
+# After each collection, the new metro messages are extracted once by the LLM (Gemini free tier)
+# and stored for the routing. That job is separate: its failures never raise a collection alert,
+# and without GEMINI_API_KEY it does nothing (routing then reads messages with the rules).
+#
 # Secrets to create (Settings > Secrets and variables > Actions):
 #   PRIM_API_KEY  PRIM token
 #   DATABASE_URL  Supabase "Transaction pooler" URI (port 6543)
+#   GEMINI_API_KEY  Google AI Studio key (optional: message extraction by the LLM)
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
@@ -50,6 +55,30 @@ jobs:
           PRIM_API_KEY: ${{ secrets.PRIM_API_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/collect_disruptions.py
+
+  extract:
+    name: Extract new metro messages (LLM)
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[collect,agent]"
+
+      - name: Extract
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/extract_messages.py
 
   alert:
     name: Alert on failure

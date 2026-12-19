@@ -134,7 +134,7 @@ Les besoins B1 à B7 (§1.2) ont été évalués selon quatre critères, notés 
 | B3 Arbitrage temps / affluence | 3 | 2 (dépend de B2) | 3 (rejeu, courbe selon λ) | 1 | **Prioritaire, réalisé** |
 | B2 Prévision d'affluence | 3 | 3 (validations 2019, 2022 → 2026) | 3 (validation chronologique) | 3 | **Prioritaire, réalisé** |
 | B4 Explication en langage naturel | 2 | 3 (les outils du projet) | 2 (évaluation déterministe sur 42 cas) | 2 | **Réalisé** |
-| Compréhension du texte des messages | 2 | 2 (corpus collecté, 200 messages annotés) | 3 (jeu de test annoté à la main) | 3 | **Réalisé** : trois approches comparées ; branchement sur le graphe à venir |
+| Compréhension du texte des messages | 2 | 2 (corpus collecté, 200 messages annotés) | 3 (jeu de test annoté à la main) | 3 | **Réalisé** : trois approches comparées, extraction branchée sur les itinéraires |
 | B5 Questions sur l'historique | 1 | 3 | 2 | 1 | Reporté |
 | B6 Accessibilité (PMR), B7 RER et bus | 2 | 1 (données à étudier) | 2 | 3 | Hors périmètre de cette version |
 
@@ -208,10 +208,13 @@ Les champs structurés de PRIM donnent la ligne et parfois des arrêts, mais pas
 
 **Choix retenu : le LLM pour l'extraction, les règles en secours.** Chaque message n'est extrait qu'une fois, à sa première collecte : la latence de 4 s ne gêne donc pas, et le quota suffit tant que les nouveaux messages distincts restent sous 500 par jour. Les règles prennent le relais quand le quota est épuisé ou le service indisponible : elles n'ont aucune dépendance et restent sûres sur les formulations figées. CamemBERT n'est pas retenu à ce stade. Il deviendrait intéressant avec davantage de messages annotés, pour se passer d'un service externe.
 
+**Mise en œuvre.** Après chaque collecte, un job distinct extrait les nouveaux messages du métro avec le LLM et stocke le résultat ; ses échecs ne déclenchent pas l'alerte de collecte. Les itinéraires en direct placent chaque perturbation depuis le texte : extraction du LLM si elle existe, sinon les règles. Si le texte ne donne rien de plaçable, les champs structurés de PRIM prennent le relais, si bien que lire le texte ne fait jamais perdre une perturbation. Sur les 1 341 messages distincts du métro collectés, la lecture par les règles place 82 % des messages comme les champs structurés. Les écarts examinés corrigent ces derniers : trois stations non desservies au lieu de tout le tronçon qui les sépare, ou « perturbé sur le reste de la ligne » en plus du tronçon coupé. Sur les 40 messages les plus récents, la lecture par le LLM n'a jamais besoin du repli (`docs/routing.md`).
+
 **Limites.**
 - Le jeu de test est petit (60 messages) : les écarts entre approches proches doivent se lire avec les intervalles.
 - La référence a été corrigée après une première évaluation. Une relecture de cohérence avec le guide d'annotation a relevé 27 erreurs avérées sur 20 messages : causes, bornes, « de X vers Y » lu comme un sens… Ces corrections sont tracées dans le journal du guide, et les résultats de la première évaluation sont conservés (`reports/nlp_evaluation_before_corrections.json`). Les trois approches y gagnaient : impacts 0,73 → 0,78 pour les règles, 0,87 → 0,97 pour le LLM, dont le prompt avait aussi reçu les règles précisées du guide.
-- Le rattachement des noms aux identifiants de station du GTFS, et donc aux arêtes exactes du graphe, n'est pas encore mesuré : les stations sont comparées par nom normalisé.
+- Le rattachement des noms aux identifiants de station du GTFS n'est mesuré qu'indirectement, par l'accord avec les champs structurés : l'évaluation compare les stations par nom normalisé.
+- La période et les plages horaires viennent encore des champs structurés de PRIM ; celles lues dans le texte ne sont pas utilisées.
 
 ### 3.3 Architecture cible
 
@@ -224,6 +227,7 @@ flowchart LR
         CAL[Calendrier, météo]
     end
     PRIM -->|toutes les 15 min<br/>cron-job.org → GitHub Actions| DB[(Supabase<br/>messages collectés)]
+    DB <-->|nouveaux messages du métro| EXT[Extraction par LLM<br/>une fois par message]
     VAL & CAL --> DATA[make data<br/>tables + contrôles qualité]
     GTFS --> GRAPH[make graph<br/>graphe station × ligne]
     DATA --> FC[make forecast<br/>LightGBM P50/P90]
@@ -283,7 +287,7 @@ flowchart LR
 | J4 Exposition | API, assistant évalué | 06/12/2026 | ✅ |
 | J5 Mise à disposition | Interface, tables de service, image Docker publiée | 07/12/2026 | ✅ |
 | J6 Compréhension des messages | Annotation (60 cas de test, 140 d'entraînement), comparaison de trois approches | 19/12/2026 | ✅ |
-| J6 bis Intégration | Extraction branchée sur le graphe, règles en secours | à planifier | ⏳ |
+| J6 bis Intégration | Extraction branchée sur les itinéraires, règles puis champs structurés en secours | 19/12/2026 | ✅ |
 | J7 Restitution | Rapport, carte mentale, démonstration | soutenance | ⏳ |
 
 **Responsabilités.**
@@ -384,7 +388,7 @@ Hypothèse de coût du LLM, mesurée sur l'évaluation : environ 4 600 jetons en
 - **Gestion du code et collaboration** :
   - une branche par fonctionnalité, revue par pull request avant fusion ;
   - des messages de commit normalisés : type, raison, fichiers, validation effectuée.
-- **Qualité** : intégration continue sur GitHub Actions à chaque pull request et fusion. Elle exécute le contrôle de style, 310 tests, et bloque si la couverture tombe sous 85 % (94 % actuellement). Elle construit aussi l'image Docker et la soumet à un test de fumée.
+- **Qualité** : intégration continue sur GitHub Actions à chaque pull request et fusion. Elle exécute le contrôle de style, 323 tests, et bloque si la couverture tombe sous 85 % (95 % actuellement). Elle construit aussi l'image Docker et la soumet à un test de fumée.
 - **Exploitation** :
   - collecte planifiée et tracée (`collector_runs`) ;
   - alerte par issue GitHub ;
@@ -408,7 +412,7 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 | Services partagés et tables de service versionnées | Mêmes chiffres partout ; déploiement indépendant du pipeline | Image publiée par la CI ; interface sur 1,4 Mo de données |
 
 **Perspectives d'évolution.**
-- Brancher l'extraction des messages sur le graphe (période, plages horaires, bus de remplacement), et mesurer le rattachement des noms extraits aux stations du GTFS.
+- Utiliser aussi la période, les plages horaires et le bus de remplacement lus dans le texte, et mesurer le rattachement des noms extraits sur un échantillon annoté.
 - Annoter davantage de messages pour renforcer CamemBERT, qui supprimerait la dépendance à un service externe.
 - Calibrer les effets des perturbations et prévoir leur durée à partir de l'historique collecté.
 - Étendre le graphe au RER et au tramway, puis traiter l'accessibilité.
@@ -417,7 +421,7 @@ Logfire, envisagé au départ, n'a pas été retenu : les journaux JSON et MLflo
 **Prochaines étapes recommandées.**
 1. En situation réelle, valider les besoins par 3 à 5 entretiens usagers (grille en annexe), en particulier l'intérêt de l'arbitrage temps / affluence, et fixer une cible de satisfaction.
 2. Ouvrir un pilote restreint sur l'interface déployée, avec suivi des quotas et des retours.
-3. Brancher l'extraction des messages sur le graphe, avec les règles en secours.
+3. Suivre en production la part des perturbations placées par le LLM, par les règles et par les champs structurés.
 4. Préparer le passage à une offre LLM payante sans réutilisation des données avant toute ouverture au public.
 
 ## 7. Annexes

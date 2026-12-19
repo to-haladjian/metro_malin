@@ -95,7 +95,8 @@ def station_forecast(res: Resources, zdc_id: int, day: date) -> schemas.StationF
 def placed_out(res: Resources, item: PlacedDisruption | LineDisruption) -> schemas.PlacedDisruptionOut:
     disruption = item.disruption if isinstance(item, PlacedDisruption) else item
     ids = [z for z in (disruption.from_zdc, disruption.to_zdc, disruption.station_zdc) if z is not None]
-    extra = {"id": item.id, "cause": item.cause, "message": item.message} if isinstance(item, PlacedDisruption) else {}
+    extra = ({"id": item.id, "cause": item.cause, "message": item.message, "placed_by": item.placed_by}
+             if isinstance(item, PlacedDisruption) else {})
     return schemas.PlacedDisruptionOut(line=disruption.line, effect=disruption.effect, scope=disruption.scope,
                                        stations=[station(res, z) for z in ids], **extra)
 

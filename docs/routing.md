@@ -30,9 +30,34 @@ Le deuxième contrôle a révélé une erreur. Le GTFS donne aussi des marches e
   - *non desservi* : les trains passent, mais on ne monte, ne descend ni ne change à cet endroit ;
   - *ralenti, perturbé, train arrêté, trafic allégé* : les temps de trajet et d'attente sont multipliés. Ces coefficients sont des hypothèses de planification, présentées comme des estimations.
 
+## Placer les perturbations en direct depuis le texte
+
+Les champs structurés de PRIM donnent la ligne, un libellé court et la liste des quais concernés. Ils ne disent pas ce qu'est chaque station citée : borne du tronçon coupé, station fermée, ou seulement lieu de l'incident. Ils ne donnent qu'un effet par message. Le texte le dit : « interrompu entre Gambetta et République et perturbé sur le reste de la ligne » est un tronçon coupé **et** une ligne perturbée.
+
+**Fonctionnement** (`graph/text_disruptions.py`, `nlp/live.py`) :
+1. **À la collecte**, un job du workflow extrait chaque nouveau message du métro avec le LLM, une seule fois par texte (table `message_extractions`). Le volume (environ 64 nouveaux messages distincts par jour, 119 au plus) tient dans l'offre gratuite de Gemini. Un message en échec, ou en attente à cause du quota, est repris à l'exécution suivante.
+2. **À l'itinéraire**, chaque message est lu depuis l'extraction du LLM si elle existe, sinon par les règles, instantanément. Ses impacts (règles d'assemblage du guide d'annotation) sont placés sur le graphe : chaque nom est rattaché à une station **de la ligne concernée**, et un impact n'est retenu que si tous ses noms sont rattachés avec assurance.
+3. **Sinon**, les champs structurés prennent le relais : lire le texte ne fait jamais perdre une perturbation. Chaque perturbation indique comment elle a été placée (`placed_by` : `llm`, `rules` ou `prim`).
+
+Le lieu de l'incident n'est pas un impact. Les effets sans conséquence sur le graphe du métro (bus dévié, accès fermé alors que les trains s'arrêtent) sont ignorés. Le sens n'est pas utilisé : une perturbation dans un seul sens bloque les deux, ce qui est prudent.
+
+**Comparaison avec le placement par champs structurés** (1 341 messages distincts du métro collectés du 30/11 au 19/12/2026, lecture seule) :
+
+| Lecture du texte | Même placement | Texte non plaçable (repli) | Texte plus étroit | Texte plus large | Autre |
+|---|---|---|---|---|---|
+| Règles, 1 341 messages | 82,2 % | 10,1 % | 4,0 % | 3,3 % | 0,4 % |
+| LLM, 40 messages les plus récents | 92,5 % | 0 % | 2,5 % | 2,5 % | 2,5 % |
+| Règles, les mêmes 40 messages | 80,0 % | 5,0 % | 12,5 % | 0 % | 2,5 % |
+
+Les écarts examinés vont dans le bon sens :
+- **plus étroit** : « les arrêts ne sont pas desservis à Saint-Philippe-du-Roule, Miromesnil et Saint-Augustin » ferme ces trois stations. Les champs structurés fermaient tout le tronçon entre les deux plus éloignées, stations desservies comprises ;
+- **plus large** : le texte ajoute « perturbé sur le reste de la ligne », que les champs structurés ignorent.
+
+Sans référence annotée pour ces messages, cette comparaison mesure un accord, pas une exactitude. L'exactitude de l'extraction est mesurée sur le jeu de test annoté à la main (`make eval-nlp`).
+
 ## Le rejeu des perturbations collectées
 
-**Données.** Le rejeu porte sur 686 perturbations du métro collectées entre le 30/11 et le 06/12/2026 (18 h 52 UTC). Le rejeu lit la base en direct : le rapport enregistre la date de fin de collecte (`collected_until`), et chaque exécution est tracée dans MLflow. Chaque perturbation est placée sur le graphe grâce à ses champs structurés : quais concernés et libellé court. Il n'y a pas besoin de lire le texte : ce placement sert aussi de référence pour évaluer l'extraction depuis le texte.
+**Données.** Le rejeu porte sur 686 perturbations du métro collectées entre le 30/11 et le 06/12/2026 (18 h 52 UTC). Le rejeu lit la base en direct : le rapport enregistre la date de fin de collecte (`collected_until`), et chaque exécution est tracée dans MLflow. Chaque perturbation y est placée sur le graphe grâce à ses champs structurés : quais concernés et libellé court. Les résultats ci-dessous ont été obtenus ainsi, avant que le texte soit lu ; les itinéraires en direct lisent désormais le texte (section précédente).
 
 - 546 perturbations sont distinctes par ligne, effet, stations et heure. Une seule n'a pas pu être placée, car son libellé n'indique aucun effet.
 - Le rejeu en prend au plus 15 par effet, soit **75 perturbations**.

@@ -57,6 +57,7 @@ class PlacedDisruption:
     moment: datetime  # when it is replayed: first seen, or the start of its period if later
     cause: str | None
     message: str | None
+    placed_by: str = "prim"  # "prim" (structured fields), or the text extraction: "llm" or "rules"
 
 
 def _segment_ends(graph: nx.DiGraph, line: str, stations: set[int]) -> tuple[int, int]:
